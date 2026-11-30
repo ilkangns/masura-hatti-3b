@@ -37,6 +37,7 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--accent);bo
 .stage canvas{display:block;width:100%;height:100%;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 #ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbk{position:absolute;left:0;top:0;white-space:nowrap;font:700 10.5px Barlow,sans-serif;color:#0b3a8c;background:rgba(255,255,255,.85);border:1px solid rgba(11,58,140,.35);border-radius:3px;padding:0 3px;pointer-events:auto;cursor:help}
 .lb{position:absolute;left:0;top:0;white-space:nowrap;font:600 13px Barlow,sans-serif;color:#14181b;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.18);border-radius:6px;padding:2px 7px;transform-origin:0 0;pointer-events:auto;cursor:pointer}
 .lb::before{content:"";position:absolute;left:-5px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:#1f63d8;border:2px solid #fff}
 .fb{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#cf2139;color:#fff;font:700 13px/24px Barlow,sans-serif;text-align:center;border:2px solid #fff}
@@ -340,46 +341,66 @@ IN.rm=bx([12.0,.45,-.2],[.35,.3,.3],C.bl);IN.rv=bx([10.9,.4,-.2],[.4,.12,.14],C.
 cy('x',[11.4,.62,-.2],.03,1.2,C.ss2);
 /* packaging head with cover and jam */
 bx([14,.58,0],[.5,.24,.6],C.wh);Pk.cov=bx([14,.58,.31],[.46,.2,.02],C.gr2);Pk.jam=bx([14,.62,.22],[.34,.012,.03],C.wh,{vis:false});Pk.coil=cy('z',[14.42,.45,.45],.12,.06,C.wh);
-/* ===== ELEKTRİK PANOSU (x 17..19) ===== */
-const E={leds:[],mcb:[],cont:[],th:[]};
-bx([18,1.1,-.36],[1.6,2.0,.04],C.gr);bx([17.2,1.1,-.2],[.04,2.0,.32],C.gr);bx([18.8,1.1,-.2],[.04,2.0,.32],C.gr);bx([18,2.1,-.2],[1.64,.04,.32],C.gr);bx([18,.1,-.2],[1.64,.04,.32],C.gr);
-bx([18,1.1,-.33],[1.5,1.9,.02],[.93,.93,.9]);
-leg(17.3,-.2,.1,C.dk);leg(18.7,-.2,.1,C.dk);
-for(const y of [1.58,1.08,.72])bx([18,y,-.29],[1.44,.07,.07],C.gr2);for(const x of [17.32,18.68])bx([x,1.1,-.29],[.07,1.74,.07],C.gr2);
-E.door=grp([17.2,1.1,-.04]);bx([.8,0,0],[1.6,2.0,.03],C.gr,{par:E.door});bx([.8,.3,-.03],[.5,.6,.02],[.95,.95,.97],{par:E.door});bx([1.5,0,.03],[.04,.18,.03],C.dk,{par:E.door});E.door.r=[0,-2.0,0];
-E.ms=bx([17.45,1.85,-.27],[.1,.1,.04],C.yl);E.msh=bx([17.45,1.85,-.24],[.09,.022,.03],C.rd,{r:[0,0,0]});
-for(let i=0;i<8;i++)E.mcb.push(bx([17.62+i*.042,1.8,-.27],[.036,.09,.07],C.wh));
-E.psu=bx([18.3,1.8,-.26],[.16,.12,.1],[.55,.58,.6]);E.leds.push(N(SPH(),C.gn,{p:[18.36,1.84,-.205],s:[.008,.008,.008],em:1}));
-E.cpu=bx([17.58,1.33,-.26],[.11,.1,.09],[.25,.28,.3]);bx([17.69,1.33,-.26],[.045,.1,.09],[.25,.28,.3]);bx([17.74,1.33,-.26],[.045,.1,.09],[.25,.28,.3]);
-for(let i=0;i<6;i++)E.leds.push(N(SPH(),C.gn,{p:[17.54+i*.035,1.36,-.21],s:[.006,.006,.006],em:1}));
-E.sw=bx([17.95,1.33,-.26],[.08,.1,.07],[.2,.22,.25]);
-E.inv=[18.24,18.42].map(x=>bx([x,1.27,-.25],[.15,.26,.12],[.22,.24,.27]));E.disp=[18.24,18.42].map(x=>bx([x,1.33,-.188],[.08,.04,.004],[.3,.85,.4],{em:1}));
-E.srv=bx([18.6,1.27,-.25],[.09,.26,.12],[.1,.1,.11]);E.sdisp=bx([18.6,1.34,-.188],[.05,.03,.004],[.3,.85,.4],{em:1});
-for(let i=0;i<3;i++){E.cont.push(bx([17.5+i*.09,.9,-.27],[.07,.09,.08],[.75,.77,.8]));E.th.push(bx([17.5+i*.09,.81,-.27],[.07,.06,.07],[.7,.72,.76]))}
-E.th0btn=cy('z',[17.5,.81,-.23],.01,.01,C.bl);
-E.saf=bx([17.9,.88,-.27],[.035,.1,.08],C.yl);
-for(let i=0;i<30;i++){const c=i%10===9?C.gn:i%5===4?C.bl:[.55,.58,.62];bx([17.45+i*.038,.5,-.27],[.03,.06,.06],c)}
+/* ===== HAT PANOSU (elektrik projesi sayfa 16 ile birebir; x 16.9..19.3) ===== */
 const cab=(pts,col)=>N(up(gRib(pts,pts.map(()=>[0,0,1]),.012,.008)),col);
-cab([[17.6,.53,-.24],[17.6,1.08,-.24],[17.58,1.28,-.22]],C.bl);cab([[17.95,1.38,-.22],[18.24,1.42,-.2]],[.1,.6,.3]);cab([[18.24,1.12,-.2],[18.24,.53,-.24]],C.bk);cab([[18.6,1.12,-.2],[18.6,.53,-.24]],[.55,.35,.15]);cab([[17.9,.94,-.22],[18.6,1.1,-.2]],C.yl);
-
-
-/* panel details */
-for(const y of [1.8,1.33,.88,.5])bx([18,y,-.318],[1.38,.035,.01],[.82,.84,.86]);
-bx([17.79,1.87,-.25],[.34,.012,.05],[.85,.5,.25]);
-const PH=[[.45,.28,.12],[.08,.08,.09],[.5,.5,.52]];
-for(let i=0;i<3;i++)cab([[17.45,1.8,-.245],[17.47+i*.01,1.92,-.25],[17.66+i*.04,1.92,-.25],[17.66+i*.04,1.87,-.25]],PH[i]);
-E.mcb.forEach((m,i)=>{cab([[m.p[0],1.755,-.235],[m.p[0],1.64,-.25],[m.p[0],1.62,-.27]],PH[i%3]);bx([m.p[0]+.008,1.8,-.233],[.012,.02,.01],C.bk)});
-for(let i=0;i<12;i++){const x=17.66+i*.0085+(i>5?.05:0);cab([[x,1.28,-.215],[x,1.12,-.23],[x,1.1,-.27]],C.bl)}
-for(const m of [17.69,17.74])bx([m,1.33,-.214],[.04,.085,.004],[.55,.58,.6]);
-E.inv.forEach(v=>{for(let k=0;k<6;k++)bx([v.p[0]-.06+k*.024,1.42,-.25],[.008,.04,.1],[.6,.62,.64]);for(let k=0;k<4;k++)bx([v.p[0]-.03+k*.02,1.29,-.188],[.012,.012,.004],[.5,.52,.55]);
-cab([[v.p[0]-.03,1.14,-.22],[v.p[0]-.03,.76,-.25],[v.p[0]-.03,.73,-.27]],C.bk);cab([[v.p[0]+.03,1.14,-.22],[v.p[0]+.03,.76,-.25],[v.p[0]+.03,.73,-.27]],C.bk)});
-E.cont.forEach(c=>{for(let k=0;k<3;k++)cab([[c.p[0]-.02+k*.02,.945,-.235],[c.p[0]-.02+k*.02,1.03,-.25],[c.p[0]-.02+k*.02,1.05,-.27]],PH[k]);bx([c.p[0],.96,-.229],[.03,.012,.004],C.wh)});
-for(let i=0;i<30;i+=2)cab([[17.45+i*.038,.53,-.24],[17.45+i*.038,.66,-.26],[17.45+i*.038,.69,-.27]],i%10===8?C.gn:i%4===0?C.bl:[.55,.35,.15]);
-bx([18.0,.3,-.3],[.5,.03,.03],[.85,.5,.25]);for(let i=0;i<6;i++)cab([[17.8+i*.08,.31,-.29],[17.8+i*.08,.42,-.28],[17.8+i*.08,.47,-.27]],[.35,.7,.2]);
-for(let i=0;i<5;i++){cy('y',[17.6+i*.2,.13,-.25],.025,.04,C.bk);cab([[17.6+i*.2,.15,-.25],[17.6+i*.2,.45,-.27],[17.6+i*.2,.68,-.28]],C.bk)}
-bx([1.3,.6,.02],[.22,.22,.02],[.6,.62,.65],{par:E.door,col2:[.35,.37,.4],st:[2,0,0,0]});for(let k=0;k<5;k++)bx([1.3,.52+k*.04,.035],[.2,.012,.006],[.4,.42,.45],{par:E.door});
-bx([.8,.95,.02],[.5,.02,.03],[1,1,.95],{par:E.door,em:1});bx([.3,.8,.02],[.05,.04,.04],C.dk,{par:E.door});
-for(const [x,y,t] of [[17.58,1.45,'Q'],[17.95,1.43,'S'],[18.3,1.91,'P']])bx([x,y,-.23],[.06,.015,.004],C.wh);
+const PANL={"L": [["+A1", "-Q0", "Ana şalter 80 A", 40, 90, 110, 160, "#f2c230"], ["+A1", "-F0", "Ana sigortalar", 170, 110, 120, 110, "#eceff1"], ["+A1", "-F1", "C20 sarma inv.", 310, 110, 54, 90, "#eceff1"], ["+A1", "-F2", "C16 dilme inv.", 370, 110, 54, 90, "#eceff1"], ["+A1", "-F3", "C10 servo", 430, 110, 54, 90, "#eceff1"], ["+A1", "-F10", "1P C6 kontrol", 490, 110, 18, 90, "#eceff1"], ["+A1", "-F11", "1P C10 fan/ışık", 512, 110, 18, 90, "#eceff1"], ["+A1", "-F12", "1P C10 brülör", 534, 110, 18, 90, "#eceff1"], ["+A1", "-F13", "1P C16 çember", 556, 110, 18, 90, "#eceff1"], ["+A1", "-G1", "24 V 10 A (kontrol)", 590, 100, 80, 125, "#9aa3ab"], ["+A1", "-G2", "24 V 20 A (çıkış)", 680, 100, 90, 125, "#9aa3ab"], ["+A1", "-Q3", "MKŞ dilme bıçak", 40, 380, 45, 90, "#6c7a86"], ["+A1", "-Q5", "MKŞ recutter mil", 95, 380, 45, 90, "#6c7a86"], ["+A1", "-Q6", "MKŞ kurutma fanı", 150, 380, 45, 90, "#6c7a86"], ["+A1", "-Q7", "MKŞ tutkal pompası", 205, 380, 45, 90, "#6c7a86"], ["+A1", "-Q8", "MKŞ toz emme", 260, 380, 45, 90, "#6c7a86"], ["+A1", "-Q9", "MKŞ kurutma konv.", 315, 380, 45, 90, "#6c7a86"], ["+A1", "-Q10", "MKŞ paket konv.", 370, 380, 45, 90, "#6c7a86"], ["+A1", "-F21", "24 V PLC", 450, 380, 18, 90, "#eceff1"], ["+A1", "-F22", "24 V sensör", 472, 380, 18, 90, "#eceff1"], ["+A1", "-F23", "24 V valf/lamba", 494, 380, 18, 90, "#eceff1"], ["+A1", "-F24", "24 V kontaktör", 516, 380, 18, 90, "#eceff1"], ["+A1", "-F25", "24 V recutter", 538, 380, 18, 90, "#eceff1"], ["+A1", "-B1T", "Termostat", 600, 380, 50, 70, "#eceff1"], ["+A1", "-E1", "Pano fanı + filtre", 670, 360, 110, 110, "#8c959d"], ["+A1", "-K3", "Kontaktör dilme bıçak", 40, 650, 45, 80, "#d5d9dd"], ["+A1", "-K5", "Kontaktör recutter mil", 95, 650, 45, 80, "#d5d9dd"], ["+A1", "-K6", "Kontaktör kurutma fanı", 150, 650, 45, 80, "#d5d9dd"], ["+A1", "-K7", "Kontaktör tutkal pompası", 205, 650, 45, 80, "#d5d9dd"], ["+A1", "-K8", "Kontaktör toz emme", 260, 650, 45, 80, "#d5d9dd"], ["+A1", "-K9", "Kontaktör kurutma konv.", 315, 650, 45, 80, "#d5d9dd"], ["+A1", "-K10", "Kontaktör paket konv.", 370, 650, 45, 80, "#d5d9dd"], ["+A1", "-X1", "24 V dağıtım klemensleri", 450, 660, 300, 60, "#9aa3ab"], ["+A1", "-X0", "Motor güç klemensleri", 40, 1500, 560, 70, "#9aa3ab"], ["+A1", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"], ["+A2", "-A1", "CPU 1214C", 40, 110, 110, 100, "#3b4a57"], ["+A2", "-A2", "SM1221 DI16", 152, 110, 45, 100, "#3b4a57"], ["+A2", "-A3", "SM1221 DI16", 199, 110, 45, 100, "#3b4a57"], ["+A2", "-A4", "SM1222 DQ16", 246, 110, 45, 100, "#3b4a57"], ["+A2", "-A5", "SM1231 RTD", 293, 110, 45, 100, "#3b4a57"], ["+A2", "-A6", "SM1232 AQ2", 340, 110, 45, 100, "#3b4a57"], ["+A2", "-A10", "Profinet switch", 430, 110, 70, 100, "#2b3138"], ["+A2", "-K40", "Acil stop rölesi", 540, 110, 45, 100, "#f2c230"], ["+A2", "-K41", "Koruyucu rölesi (kesme)", 595, 110, 45, 100, "#f2c230"], ["+A2", "-K42", "Kapak rölesi (recutter)", 650, 110, 45, 100, "#f2c230"], ["+A2", "-K28", "Röle brülör izin", 40, 380, 16, 80, "#c9ced3"], ["+A2", "-K29", "Röle çember başlat", 60, 380, 16, 80, "#c9ced3"], ["+A2", "-X2", "DI klemensleri (34)", 120, 390, 600, 60, "#9aa3ab"], ["+A2", "-X3", "DQ klemensleri (22)", 40, 660, 420, 60, "#9aa3ab"], ["+A2", "-X4", "Analog klemensleri (ekranlı)", 480, 660, 280, 60, "#9aa3ab"], ["+A2", "-XE", "Ekran (EMC) barası", 40, 1500, 720, 30, "#c79a5a"], ["+A2", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"], ["+A3", "-U1", "İnverter sarma 7,5 kW", 40, 110, 200, 380, "#2b3138"], ["+A3", "-U2", "İnverter dilme 5,5 kW", 270, 110, 180, 360, "#2b3138"], ["+A3", "-U3", "Servo sürücü 1,5 kW", 480, 110, 110, 330, "#1a1d21"], ["+A3", "-L1", "Hat şoku (-U1)", 40, 640, 130, 110, "#8a6d3b"], ["+A3", "-L2", "Hat şoku (-U2)", 270, 640, 120, 100, "#8a6d3b"], ["+A3", "-R3", "Fren direnci (-U3)", 480, 640, 230, 60, "#6c5a4c"], ["+A3", "-XE", "Ekran (EMC) barası", 40, 1500, 720, 30, "#c79a5a"], ["+A3", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"]], "D": [["+A1", 0, 20, 800, 60], ["+A1", 0, 290, 800, 60], ["+A1", 0, 560, 800, 60], ["+A1", 0, 830, 800, 60], ["+A1", 0, 1410, 800, 60], ["+A1", 0, 20, 30, 1720], ["+A1", 770, 20, 30, 1720], ["+A2", 0, 20, 800, 60], ["+A2", 0, 290, 800, 60], ["+A2", 0, 560, 800, 60], ["+A2", 0, 830, 800, 60], ["+A2", 0, 1410, 800, 60], ["+A2", 0, 20, 30, 1720], ["+A2", 770, 20, 30, 1720], ["+A3", 0, 20, 800, 60], ["+A3", 0, 290, 800, 60], ["+A3", 0, 560, 800, 60], ["+A3", 0, 830, 800, 60], ["+A3", 0, 1410, 800, 60], ["+A3", 0, 20, 30, 1720], ["+A3", 770, 20, 30, 1720]], "R": [["+A1", 160], ["+A1", 420], ["+A1", 690], ["+A2", 160], ["+A2", 420], ["+A2", 690], ["+A3", 160], ["+A3", 420], ["+A3", 690]]};
+const E={leds:[],mcb:[],cont:[],th:[],bmk:[]};
+const PX0=16.9,PTOP=2.1,PZP=-.32,SEC={'+A1':0,'+A2':1,'+A3':2};
+const hx=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const PDEP=b=>/^-U[12]/.test(b)?.2:b==='-U3'?.18:/^-L/.test(b)?.14:b==='-R3'?.08:b==='-Q0'?.1:/^-G/.test(b)?.11:/^-A\d/.test(b)?.08:/^-K(4|2)/.test(b)?.09:/^-K/.test(b)?.1:/^-Q/.test(b)?.09:/^-F/.test(b)?.07:/^-X/.test(b)?.05:b==='-E1'?.04:b==='PE'||b==='-XE'?.02:.06;
+const PZ={};
+// gövde: 3 bölme
+for(let i=0;i<3;i++){const x=PX0+i*.8+.4;
+bx([x,1.1,-.36],[.8,2.0,.04],C.gr);bx([x,2.1,-.16],[.8,.04,.44],C.gr);bx([x,.1,-.16],[.8,.04,.44],C.gr);
+bx([x,1.1,-.335],[.76,1.96,.01],[.93,.93,.9]);bx([x,.05,-.16],[.8,.1,.44],C.dk)}
+for(const x of [PX0,PX0+.8,PX0+1.6,PX0+2.4])bx([x,1.1,-.16],[.03,2.0,.44],C.gr);
+// kapaklar: +A1 sola, +A3 sağa açık; +A2 kapağı sökülmüş
+E.door=grp([PX0,1.1,.06]);bx([.4,0,0],[.8,2.0,.025],C.gr,{par:E.door});bx([.4,.55,-.02],[.42,.3,.01],[.95,.95,.97],{par:E.door});bx([.74,0,.02],[.03,.16,.03],C.dk,{par:E.door});E.door.r=[0,-2.05,0];
+for(let k=0;k<4;k++)bx([.4,.5+k*.035,-.026],[.36,.012,.004],[.4,.42,.45],{par:E.door});
+const D3=grp([PX0+2.4,1.1,.06]);bx([-.4,0,0],[.8,2.0,.025],C.gr,{par:D3});bx([-.4,-.55,.016],[.3,.3,.01],[.55,.58,.62],{par:D3,col2:[.35,.37,.4],st:[2,0,0,0]});D3.r=[0,1.7,0];
+// kanallar ve raylar
+for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000;bx([x,y,PZP+.03],[w/1000,h/1000,.06],[.74,.76,.79]);bx([x,y,PZP+.061],[w/1000*.96,h/1000*.9,.002],[.84,.86,.88])}
+for(const [s,y] of PANL.R){bx([PX0+SEC[s]*.8+.4,PTOP-y/1000,PZP+.006],[.74,.035,.012],C.ss)}
+// cihazlar
+const wireC={p:[.08,.08,.09],d:[.12,.2,.55],r:[.75,.12,.12],b:[.15,.3,.75]};
+const stub=(x,y0,y1,z,c)=>bx([x,(y0+y1)/2,z],[.004,Math.abs(y1-y0),.004],c);
+for(const [s,b,nm,dx,dy,w,h,col] of PANL.L){
+ const W_=w/1000,H_=h/1000,d=PDEP(b),x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000,z=PZP+d/2,c=hx(col),zf=PZP+d;
+ PZ[s+b]=[x,y,zf];if(!PZ[b])PZ[b]=[x,y,zf];E.bmk.push([s,b,nm,[x,y+H_/2+.025,zf]]);
+ if(b==='-Q0'){E.ms=bx([x,y,z],[W_,H_,d],c);E.msh=bx([x,y,zf+.02],[.11,.026,.03],C.rd,{r:[0,0,0]});bx([x,y,zf+.005],[.06,.06,.01],C.yl);continue}
+ if(b==='-F0'){for(let k=0;k<3;k++){bx([x-W_/3+k*W_/3,y,z],[W_/3-.008,H_,d],c);bx([x-W_/3+k*W_/3,y,zf+.003],[.018,H_*.5,.006],[.55,.57,.6])}continue}
+ if(/^-F/.test(b)){const n=Math.max(1,Math.round(w/18));for(let k=0;k<n;k++){const mx=x-W_/2+(k+.5)*W_/n;const m=bx([mx,y,z],[W_/n-.002,H_,d],c);if(k===0)E.mcb.push(m);bx([mx,y+.005,zf+.006],[.008,.018,.012],C.bk);bx([mx,y-H_*.3,zf+.001],[.012,.01,.002],[.2,.4,.8]);stub(mx,y+H_/2,y+H_/2+.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p);stub(mx,y-H_/2,y-H_/2-.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p)}continue}
+ if(/^-G/.test(b)){const g=bx([x,y,z],[W_,H_,d],c,{col2:[.45,.48,.5],st:[2,0,0,0]});if(b==='-G1')E.psu=g;E.leds.push(N(SPH(),C.gn,{p:[x+W_*.3,y+H_*.35,zf+.003],s:[.008,.008,.008],em:1}));for(let k=0;k<4;k++)bx([x-W_*.3+k*W_*.2,y-H_*.42,zf+.004],[.012,.012,.006],C.dk);stub(x,y+H_/2,y+H_/2+.06,zf-.03,wireC.p);stub(x-.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.r);stub(x+.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.b);continue}
+ if(/^-Q\d/.test(b)){const q=bx([x,y,z],[W_,H_,d],c);E.th.push(q);bx([x,y+.01,zf+.005],[W_*.75,.03,.01],[.85,.86,.88]);cy('z',[x,y+.012,zf+.015],.014,.016,C.bk);bx([x,y+.012,zf+.024],[.004,.022,.004],C.rd);bx([x,y-H_*.32,zf+.002],[W_*.6,.012,.004],C.wh);
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.065,zf-.025,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.08,zf-.025,wireC.p)}continue}
+ if(/^-K([3-9]|10)$/.test(b)){const k_=bx([x,y,z],[W_,H_,d],c);E.cont.push(k_);bx([x,y,zf+.003],[W_*.6,H_*.35,.006],[.6,.62,.65]);bx([x,y+H_*.32,zf+.002],[W_*.7,.012,.004],C.wh);
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.09,zf-.03,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.07,zf-.03,wireC.p)}stub(x+.018,y+H_/2,y+H_/2+.09,zf-.01,wireC.d);continue}
+ if(/^-X/.test(b)){const n=Math.floor(w/8);for(let k=0;k<n;k++){const tc=b==='-X1'?(k%2?C.bl:[.75,.15,.15]):b==='-X0'?(k%4===3?C.gn:[.6,.62,.65]):(k%10===9?C.bl:[.62,.64,.68]);bx([x-W_/2+(k+.5)*.008,y,z],[.0065,H_,d],tc);if(k%2===0){stub(x-W_/2+(k+.5)*.008,y+H_/2,y+H_/2+.06,zf-.02,b==='-X0'?wireC.p:wireC.d);if(b!=='-X0')stub(x-W_/2+(k+.5)*.008,y-H_/2,y-H_/2-.06,zf-.02,wireC.d)}}bx([x,y+H_/2+.01,zf+.001],[W_,.012,.004],C.wh);continue}
+ if(/^-A\d/.test(b)){bx([x,y,z],[W_,H_,d],c);bx([x,y+H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);bx([x,y-H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);
+  const nl=b==='-A1'?8:6;for(let k=0;k<nl;k++){E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38+k*W_*.76/(nl-1),y+H_*.12,zf+.002],s:[.0045,.0045,.0045],em:1}))}
+  if(b==='-A1'){E.cpu=PZ[s+b];bx([x+W_*.25,y-H_*.05,zf+.003],[.03,.022,.004],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38,y,zf+.003],s:[.006,.006,.006],em:1}))}
+  for(let k=0;k<6;k++){stub(x-W_*.35+k*W_*.14,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x-W_*.35+k*W_*.14,y-H_/2,y-H_/2-.07,zf-.02,wireC.d)}continue}
+ if(b==='-A10'){E.sw=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<4;k++){bx([x-W_*.3+k*W_*.2,y-H_*.2,zf+.003],[.012,.012,.006],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.3+k*W_*.2,y-H_*.05,zf+.002],s:[.004,.004,.004],em:1}))}continue}
+ if(/^-K4/.test(b)){const r=bx([x,y,z],[W_,H_,d],c);if(b==='-K40')E.saf=r;bx([x,y-H_*.15,zf+.003],[W_*.8,H_*.25,.006],[.25,.25,.27]);for(let k=0;k<3;k++)E.leds.push(N(SPH(),C.gn,{p:[x,y+H_*.25-k*.016,zf+.002],s:[.0045,.0045,.0045],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.d);continue}
+ if(/^-K2/.test(b)){bx([x,y-.01,z],[W_,H_*.6,d*.6],[.25,.25,.27]);bx([x,y+.02,zf-.01],[W_*.9,H_*.35,.03],[.95,.96,.97]);continue}
+ if(/^-U[12]/.test(b)){const u=bx([x,y,z],[W_,H_,d],c);(E.inv=E.inv||[]).push(u);const dp=bx([x,y+H_*.2,zf+.002],[W_*.45,H_*.08,.004],[.3,.85,.4],{em:1});(E.disp=E.disp||[]).push(dp);
+  for(let k=0;k<4;k++)bx([x-W_*.15+k*W_*.1,y+H_*.08,zf+.003],[.016,.016,.006],[.5,.52,.55]);for(let k=0;k<8;k++)bx([x-W_*.35+k*W_*.1,y+H_*.44,zf-.03],[.012,.03,d*.8],[.6,.62,.64]);
+  for(let k=-1;k<=1;k++){stub(x+k*.03,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.03,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}for(let k=0;k<5;k++)stub(x-.06+k*.012,y-H_/2,y-H_/2-.06,zf-.01,wireC.d);continue}
+ if(b==='-U3'){E.srv=bx([x,y,z],[W_,H_,d],c);E.sdisp=bx([x,y+H_*.3,zf+.002],[W_*.5,H_*.06,.004],[.3,.85,.4],{em:1});for(let k=0;k<3;k++)bx([x,y-H_*.1-k*.05,zf+.004],[W_*.7,.03,.008],[.3,.32,.35]);for(let k=-1;k<=1;k++){stub(x+k*.02,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.02,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}continue}
+ if(/^-L/.test(b)){bx([x,y-H_*.4,z],[W_,H_*.2,d],[.4,.42,.45]);for(let k=-1;k<=1;k++)cy('y',[x+k*W_*.3,y+.01,z],Math.min(W_,d)*.17,H_*.6,[.72,.45,.2]);continue}
+ if(b==='-R3'){bx([x,y,z],[W_,H_,d],[.75,.77,.8],{col2:[.55,.57,.6],st:[1,40,0,.5]});continue}
+ if(b==='-E1'){bx([x,y,z],[W_,H_,d],c);for(let k=0;k<6;k++)bx([x,y-H_*.35+k*H_*.14,zf+.002],[W_*.85,.008,.004],[.3,.32,.35]);continue}
+ bx([x,y,z],[W_,H_,d],c);
+}
+E.th=[E.th[3]].concat(E.th.filter((_,i)=>i!==3));E.cont=[E.cont[3]].concat(E.cont.filter((_,i)=>i!==3));
+// kablo kanalı (tava) tavanda: saha kutularından panoya
+const TRAYZ=-1.45,TRAYY=2.55;
+bx([0,TRAYY,TRAYZ],[35.4,.03,.3],C.ss2,{col2:C.ss,st:[1,180,0,.5]});bx([0,TRAYY+.04,TRAYZ-.15],[35.4,.08,.01],C.ss2);bx([0,TRAYY+.04,TRAYZ+.15],[35.4,.08,.01],C.ss2);
+bx([17.62,TRAYY,-.8],[.3,.03,1.3],C.ss2);
+for(let x=-17;x<=17;x+=3)bx([x,TRAYY+.45,TRAYZ],[.03,.9,.03],C.ss2);
+for(let k=0;k<6;k++){const c=k<2?C.bk:k<5?[.15,.3,.7]:[.55,.35,.15];N(up(gRib([[ -17,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,-.15],[17.6+k*.02,2.13,-.15]],[[0,1,0],[0,1,0],[0,1,0],[1,0,0]],.008,.008)),c)}
+const CU=(b,dy,d,yaw,pitch)=>[PZ[b][0],PZ[b][1]+(dy||0),PZ[b][2]+.08,d,yaw,pitch];
+const LQ=[PZ['-Q0'][0],PZ['-Q0'][1]-.1,PZ['-Q0'][2]+.035];
 /* operatör panosu */
 const OP=grp([19.8,0,-.2]);bx([0,1.1,0],[.9,2.0,.4],C.gr,{par:OP});bx([0,1.1,.205],[.84,1.94,.01],[.88,.88,.86],{par:OP});
 bx([0,1.55,.215],[.42,.3,.02],C.bk,{par:OP});E.hmi=bx([0,1.55,.227],[.38,.25,.005],[.3,.6,.85],{par:OP,em:1});
@@ -388,16 +409,14 @@ const PL=[C.gn,C.rd,C.yl,C.wh];for(let i=0;i<4;i++){cy('z',[-.24+i*.16,1.15,.23]
 for(let i=0;i<3;i++){cy('z',[-.16+i*.16,.92,.23],.035,.04,C.bk,{par:OP});bx([-.16+i*.16,.92,.25],[.012,.05,.01],C.wh,{par:OP})}
 cy('z',[0,.72,.23],.06,.04,C.rd,{par:OP});bx([0,.72,.215],[.16,.16,.01],C.yl,{par:OP});
 cy('y',[19.8,2.25,-.2],.02,.2,C.dk);E.tw=[C.gn,C.yl,C.rd].map((c,i)=>cy('y',[19.8,2.38+i*.1,-.2],.045,.09,c,{em:i===0?1:0}));
-/* uzak I/O kutuları (sarma ve recutter arkası) */
+/* saha klemens kutuları +F1..+F4: sensörler M12 kablolarla buraya girer, kutudan panoya tek çok damarlı kablo gider */
 const RIO=(x,z)=>{const g=grp([x,0,z]);bx([0,1.0,-.15],[.7,1.0,.3],C.gr,{par:g});bx([-.3,.25,-.15],[.06,.5,.06],C.dk,{par:g});bx([.3,.25,-.15],[.06,.5,.06],C.dk,{par:g});bx([0,1.0,-.02],[.64,.94,.01],[.92,.92,.9],{par:g});
-bx([0,1.25,.0],[.6,.03,.01],[.82,.84,.86],{par:g});for(let i=0;i<10;i++)bx([-.24+i*.04,1.25,.025],[.035,.12,.05],i===0?[.25,.28,.3]:[.62,.64,.68],{par:g});
-for(let i=0;i<10;i++)N(SPH(),C.gn,{p:[-.24+i*.04,1.3,.052],s:[.005,.005,.005],em:1,par:g});
-bx([0,.95,.0],[.6,.03,.01],[.82,.84,.86],{par:g});for(let i=0;i<8;i++)bx([-.22+i*.06,.95,.02],[.04,.08,.04],[.95,.95,.9],{par:g});
-bx([0,.7,.0],[.6,.03,.01],[.82,.84,.86],{par:g});for(let i=0;i<16;i++)bx([-.27+i*.036,.7,.02],[.028,.05,.04],i%4===3?C.bl:[.55,.58,.62],{par:g});
-bx([0,1.42,.0],[.6,.05,.05],C.gr2,{par:g});bx([0,.82,.0],[.6,.05,.05],C.gr2,{par:g});
-const dr=grp([-.35,1.0,0],g);bx([-.32,0,0],[.64,.94,.02],C.gr,{par:dr});dr.r=[0,1.9,0];
-cab([[x,1.47,z],[x,2.4,z],[x,3.3,-6.5]],[.1,.6,.3]);return g};
-const RIO1=RIO(-1.6,-1.15),RIO2=RIO(11.4,-1.15);
+for(const [yy,n] of [[1.25,18],[.97,18],[.7,12]]){bx([0,yy,.0],[.6,.03,.01],[.82,.84,.86],{par:g});for(let i=0;i<n;i++)bx([-.27+i*.032,yy,.02],[.026,.09,.04],i%6===5?C.bl:i%6===4?[.75,.15,.15]:[.62,.64,.68],{par:g})}
+bx([0,1.42,.0],[.6,.05,.05],C.gr2,{par:g});bx([0,.83,.0],[.6,.05,.05],C.gr2,{par:g});bx([0,1.1,.0],[.6,.05,.05],C.gr2,{par:g});
+for(let i=0;i<6;i++)cy('y',[-.25+i*.1,.48,-.15],.022,.04,C.bk,{par:g});
+const dr=grp([-.35,1.0,0],g);bx([-.32,0,0],[.64,.94,.02],C.gr,{par:dr});bx([-.32,.38,.012],[.2,.06,.004],C.wh,{par:dr});dr.r=[0,1.9,0];
+cab([[x,1.47,z-.15],[x,TRAYY,z-.15],[x,TRAYY+.03,TRAYZ]],[.1,.3,.7]);return g};
+const RIO1=RIO(-1.6,-1.15),RIO2=RIO(11.4,-1.15),RIO3=RIO(-15.2,-1.15),RIO4=RIO(8.0,-1.3);
 /* kesit iç detay: hortumlar ve kablolar */
 const hose=(pts,col)=>N(up(gRib(pts,pts.map(()=>[0,1,0]),.014,.014)),col||[.15,.45,.85]);
 hose([[-1.1,.48,-.25],[-1.35,.6,.25],[-1.55,.9,.58]]);hose([[-1.0,.48,-.25],[-.9,.7,.0],[-.9,.92,.3]]);hose([[-.55,.55,-.3],[-.8,.45,-.28],[-1.05,.42,-.25]],C.bk);
@@ -405,7 +424,12 @@ cab([[-1.1,.36,-.25],[-1.1,.2,-.5],[-1.6,.2,-.6],[-1.6,.5,-1.0]],C.bk);cab([[-2.
 hose([[10.9,.48,-.2],[10.8,.95,-.4],[10.75,1.7,-.1]]);hose([[11.0,.48,-.2],[11.6,.95,-.45],[12.05,1.7,-.1]]);hose([[10.75,.48,-.2],[10.2,.7,-.3],[9.1,1.0,-.05]]);
 cab([[12.0,.35,-.2],[12.0,.2,-.6],[11.4,.3,-1.0]],C.bk);
 
-E.pul=[0,1,2,3,4,5].map(k=>N(SPH(),k<2?C.bl:k<4?C.gn:C.yl,{s:[.012,.012,.012],em:1}));
+E.pul=[0,1,2,3,4,5].map(k=>N(SPH(),k<2?[.15,.55,1]:k<4?C.gn:C.yl,{s:k<2?[.04,.04,.04]:[.011,.011,.011],em:1}));
+const X2=PZ['-X2'],A3=PZ['-A3'],A10=PZ['-A10'],K40=PZ['-K40'],U1=PZ['-U1'],U3=PZ['-U3'];
+const SIG=[[9.05,1.12,.1],[9.6,.55,-.3],[11.4,.5,-1.15],[11.4,1.47,-1.3],[11.4,TRAYY,-1.3],[11.4,TRAYY+.03,TRAYZ],[17.62,TRAYY+.03,TRAYZ],[17.62,TRAYY,-.15],[17.62,2.13,-.15],[17.66,X2[1]+.08,-.27],[X2[0],X2[1]+.05,-.27],[X2[0],X2[1],X2[2]],[A3[0],A3[1]-.1,-.27],[A3[0],A3[1],A3[2]]];
+const PN=[[A10[0],A10[1],A10[2]],[A10[0],2.14,-.15],[19.8,2.14,-.15],[19.8,1.9,-.1],[19.8,1.55,.03]];
+const STO=[[K40[0],K40[1],K40[2]],[K40[0],1.72,-.27],[U1[0],1.72,-.27],[U1[0],U1[1]+.15,U1[2]],[U1[0],U1[1]+.15,-.27],[U3[0],U1[1]+.15,-.27],[U3[0],U3[1],U3[2]]];
+const PPATH=[SIG,SIG,PN,PN,STO,STO];
 
 /* ===== fault markers ===== */
 const LOTO=grp([0,0,0]);LOTO.vis=false;bx([0,0,0],[.07,.08,.035],C.rd,{par:LOTO});bx([-.024,.06,0],[.01,.05,.01],C.ss,{par:LOTO});bx([.024,.06,0],[.01,.05,.01],C.ss,{par:LOTO});bx([0,.085,0],[.058,.01,.01],C.ss,{par:LOTO});bx([0,-.12,0],[.09,.13,.004],C.yl,{par:LOTO});bx([0,-.095,.003],[.09,.025,.002],C.bk,{par:LOTO});bx([0,-.15,.003],[.06,.012,.002],C.rd,{par:LOTO});
@@ -445,7 +469,7 @@ steps:[['Ana bobin açılır','Geniş ana bobin alttaki açıcı mile takılır.
 ['Daire bıçaklar keser','Kâğıt dönen beş daire bıçakla altı şeride bölünür; alttaki siyah karşı merdane kesimi destekler.','Bıçak aralıkları şerit genişliği reçetesine göre ayarlanır. Kenar firesi fanlı emişle alınır.',[-16.2,1.9,0,1.8,.75,.3]],
 ['Şeritler iki mile sarılır','Şeritler sırayla üst ve alt mile gider; komşu bobinler birbirine yapışmaz. Bobinler büyüdükçe sarım yavaşlar.','Sarım milleri tork kontrollü inverter veya servoyla döner. Şişme mil bobin göbeklerini hava basıncıyla tutar.',[-15.2,1.65,0,3.4,.5,.22]],
 ['Bobin değişimi','Bobinler hedef çapa gelince makine durur, sinyal kulesinde sarı lamba yanar; dolu bobinler alınır.','Metre sayacı hedefe gelince PLC duruş rampası başlatır ve sinyal kulesini yakar.',[-15.8,1.5,0,5.5,.35,.3]]],
-labels:[[[-18.5,1.5,.6],'Ana bobin'],[[-17.6,1.3,.65],'Kılavuz merdane'],[[-16.95,2.25,.2],'Kenar takip sensörü'],[[-16.2,2.1,.6],'Daire bıçaklar'],[[-16.2,1.6,.65],'Karşı merdane'],[[-15.2,2.85,.6],'Üst sarım mili'],[[-15.2,1.1,.6],'Alt sarım mili'],[[-14.2,2.0,.4],'Kumanda panosu'],[[-14.2,3.05,0],'Sinyal kulesi']],
+labels:[[[-15.2,1.6,-1.15],'Saha kutusu +F3'],[[-18.5,1.5,.6],'Ana bobin'],[[-17.6,1.3,.65],'Kılavuz merdane'],[[-16.95,2.25,.2],'Kenar takip sensörü'],[[-16.2,2.1,.6],'Daire bıçaklar'],[[-16.2,1.6,.65],'Karşı merdane'],[[-15.2,2.85,.6],'Üst sarım mili'],[[-15.2,1.1,.6],'Alt sarım mili'],[[-14.2,2.0,.4],'Kumanda panosu'],[[-14.2,3.05,0],'Sinyal kulesi']],
 faults:[[[-18.5,.75,.62],'Fren veya gerginlik ayarı: kâğıt kopar veya kırışır'],[[-16.95,2.12,.2],'Kenar takip sensörü kirlenir: şerit kenarı kayar'],[[-16.2,1.9,.45],'Daire bıçak körleşir: tozlu, tırtıklı kenar'],[[-15.2,2.5,.66],'Şişme mil hava kaçırır: bobin mil üzerinde kayar'],[[-14.2,1.4,.4],'Sarım inverteri arıza verir: gerginlik bozulur']],
 read:t=>{const f=frac(t/20);return[['Dilme hızı',(f<.85?250:Math.round(250*Math.max(0,1-(f-.85)/.05)))+' m/dk'],['Sarılan metre',Math.round(f*3000)+' m'],['Ana bobin çapı',Math.round((.62-.34*f)*2000)+' mm'],['Sarım çapı',Math.round((.2+.22*f)*2000)+' mm']]}},
 {id:'acici',grp:'line',name:'Açıcı ve tutkal',cyc:16,
@@ -466,7 +490,7 @@ steps:[['Şeritler mandrele girer','Tutkallı şeritler mandrelin üzerine açı
 ['Kayış boruyu döndürüp iter','Mavi kayış boruya bir tur dolanır. Kayış döndükçe boru hem döner hem ileri kayar; sonsuz bir boru çıkar.','Kayışın sarılma açısı ile şerit açısı aynı olmalı; yoksa boru yüzeyinde iz kalır.',[-1.95,1.15,0,1.7,.35,.35]],
 ['Tahrik ve gerginlik','Arka tambur mavi motorla döner; ön tambur pnömatik silindirle kayışı gergin tutar. Kayışın dönüş kolu borunun altından geçer.','Motor inverterle sürülür, hat hızı HMI\'dan girilir. Gergi silindirinin basıncı presostatla izlenir.',[-1.95,1.05,0,2.6,2.5,.35]],
 ['Enkoder boyu sayar','Boru üstündeki küçük enkoder tekeri ilerleyen boyu ölçer.','Darbeler PLC\'nin hızlı sayacına (HSC) gider: boy = darbe × (π × teker çapı ÷ tur başına darbe). Bu sayı uçar kesmeye "kes" zamanını verir.',[.4,1.2,0,1.2,.6,.3]]],
-labels:[[[-3.75,1.75,.4],'Mandrel tutucu'],[[-3.15,1.28,.1],'Mandrel'],[[DA[0],1.65,DA[2]],'Tahrik tamburu'],[[DB[0],1.65,DB[2]],'Gergi tamburu'],[[-1.9,1.3,.15],'Sarma kayışı'],[[-2.75,1.3,-.42],'Tahrik motoru'],[[-1.55,.95,.95],'Gergi silindiri'],[[-.15,.8,.6],'Kumanda paneli'],[[-1.6,1.6,-1.15],'Uzak I/O kutusu'],[()=>cutOn?[-1.35,.75,.2]:null,'Pnömatik hortum'],[()=>cutOn?[-2.3,.8,-.2]:null,'Redüktör'],[()=>cutOn?[-1.1,.62,-.1]:null,'Pnömatik valf adası'],[()=>cutOn?[-.55,.75,-.2]:null,'Hava şartlandırıcı'],[[.4,1.55,0],'Enkoder'],[[-1.9,2.1,.62],'Koruma kafesi']],
+labels:[[[-3.75,1.75,.4],'Mandrel tutucu'],[[-3.15,1.28,.1],'Mandrel'],[[DA[0],1.65,DA[2]],'Tahrik tamburu'],[[DB[0],1.65,DB[2]],'Gergi tamburu'],[[-1.9,1.3,.15],'Sarma kayışı'],[[-2.75,1.3,-.42],'Tahrik motoru'],[[-1.55,.95,.95],'Gergi silindiri'],[[-.15,.8,.6],'Kumanda paneli'],[[-1.6,1.6,-1.15],'Saha kutusu +F1'],[()=>cutOn?[-1.35,.75,.2]:null,'Pnömatik hortum'],[()=>cutOn?[-2.3,.8,-.2]:null,'Redüktör'],[()=>cutOn?[-1.1,.62,-.1]:null,'Pnömatik valf adası'],[()=>cutOn?[-.55,.75,-.2]:null,'Hava şartlandırıcı'],[[.4,1.55,0],'Enkoder'],[[-1.9,2.1,.62],'Koruma kafesi']],
 faults:[[[-3.32,1.03,.05],'Şerit kopar veya kayar: eksik katlı boru'],[[-3.3,1.1,.12],'Mandrel aşınır: iç çap bozulur'],[[-1.9,1.2,.12],'Kayış aşınır veya kayar: hız dalgalanır'],[[-2.75,1.06,-.27],'Motor veya inverter arıza verir'],[[-1.55,.95,.9],'Gergi basıncı düşer: kayış kayar'],[[.4,1.23,.06],'Enkoder kayar: kesim boyu kayar']],
 read:t=>{const l=(t*V*1000)%(LL*1000);return[['Hat hızı','15 m/dk'],['Sayılan boy',Math.round(l)+' mm'],['Enkoder darbesi',Math.floor(l/.314)],['Kesim boyu',LL*1000+' mm']]}},
 {id:'kesme',grp:'line',name:'Uçar kesme',cyc:T,ss:[-.1,.15,.30,.36,.50,.65],
@@ -487,7 +511,7 @@ steps:[['PT100 sıcaklığı ölçer','Tünelin üstünden sarkan PT100 sensör�
 ['PLC hatayı hesaplar','Hedef sıcaklıktan ölçülen çıkarılır. Islak boru girince ölçülen düşer, hata büyür.','Hedef değer HMI\'dan reçeteyle gelir; PID_Compact hatayı düzenli aralıklarla hesaplar.',[7.9,1.1,0,4,.3,.25]],
 ['PID çıkışı belirler','P hataya orantılı, I kalan farkı zamanla sıfırlar, D ani değişimi frenler; çıkış 0–100 %.','Sıcaklık salınıyorsa P yüksek veya I hızlı olabilir; otomatik ayar (tuning) başlangıç değerlerini bulur.',[7.9,1.1,0,4,.3,.25]],
 ['Brülör ısıyı ayarlar','Çıkış brülöre gider, alev büyür veya küçülür; egzoz fanı nemli havayı atar.','Alev ve gaz güvenliği ayrı brülör kontrol cihazında; PLC yalnızca izin ve güç komutu verir.',[7.9,.55,0,2.4,.4,.2]]],
-labels:[[[7.9,1.82,.3],'Kurutma tüneli'],[[7.0,1.85,.2],'PT100'],[[8.8,2.0,0],'Egzoz fanı'],[[7.9,.75,.35],'Brülör alevi'],[[7.9,.25,.35],'Brülör'],[[6.55,.95,.7],'Brülör kontrol']],
+labels:[[[8.0,1.6,-1.3],'Saha kutusu +F4'],[[7.9,1.82,.3],'Kurutma tüneli'],[[7.0,1.85,.2],'PT100'],[[8.8,2.0,0],'Egzoz fanı'],[[7.9,.75,.35],'Brülör alevi'],[[7.9,.25,.35],'Brülör'],[[6.55,.95,.7],'Brülör kontrol']],
 faults:[[[7.0,1.24,.2],'PT100 kopuk veya kirli: yanlış ölçüm'],[[7.9,.3,.3],'Alev sensörü, gaz basıncı: brülör kilitlenir'],[[8.8,1.75,.2],'Egzoz fanı durursa nem atılamaz'],[[6.55,.7,.75],'PID ayarı bozuk: sıcaklık salınır']],
 read:()=>[['Hedef','120 °C'],['Ölçülen',pid.T.toFixed(1)+' °C'],['Brülör çıkışı',Math.round(pid.u)+' %']]},
 {id:'recutter',grp:'recutter',name:'Recutter',cyc:8,ss:[0,.25,.35,.5,.65],
@@ -498,20 +522,24 @@ steps:[['İtici boruyu mile sürer','Besleme konveyöründeki boru, itici silind
 ['Bıçaklar iner ve keser','Basma silindirleri bıçak milini indirir; üç bıçak boruyu aynı anda keser.','Basma kuvvetini regülatör basıncı belirler; bıçak aralıkları boy reçetesine göre ayarlanır.',[11.4,1.3,0,1.9,.45,.28]],
 ['Bıçaklar kalkar','Kesim bitince bıçaklar kapağın içine kalkar.','"Bıçak yukarıda" sensörü gelmeden itici yeni boru süremez (kilitleme).',[11.4,1.3,0,2.2,.45,.3]],
 ['Parçalar kutuya düşer','Kesilen masuralar mil üzerinden karton kutuya düşer; fotosel sayar.','Fotosel sinyali PLC sayacına (CTU) gider; beklenen adet gelmezse alarm.',[11.3,.6,.5,2.4,.4,.38]]],
-labels:[[[9.05,1.22,0],'İtici silindir'],[[10.1,1.15,.3],'Besleme konveyörü'],[[11.4,1.85,.25],'Turuncu koruma kapağı'],[[10.75,2.05,0],'Basma silindiri'],[[11.9,1.15,.25],'Döner bıçaklar'],[[12.48,1.28,0],'Mil motoru'],[[11.3,.55,1.05],'Parça kutusu'],[[11.95,1.08,.62],'Fotosel'],[[10.75,.8,.52],'Kumanda'],[[11.4,1.6,-1.15],'Uzak I/O kutusu'],[()=>cutOn?[12.0,.65,-.05]:null,'Mil motoru (iç)'],[()=>cutOn?[10.9,.6,-.05]:null,'Valf adası']],
+labels:[[[9.05,1.22,0],'İtici silindir'],[[10.1,1.15,.3],'Besleme konveyörü'],[[11.4,1.85,.25],'Turuncu koruma kapağı'],[[10.75,2.05,0],'Basma silindiri'],[[11.9,1.15,.25],'Döner bıçaklar'],[[12.48,1.28,0],'Mil motoru'],[[11.3,.55,1.05],'Parça kutusu'],[[11.95,1.08,.62],'Fotosel'],[[10.75,.8,.52],'Kumanda'],[[11.4,1.6,-1.15],'Saha kutusu +F2'],[()=>cutOn?[12.0,.65,-.05]:null,'Mil motoru (iç)'],[()=>cutOn?[10.9,.6,-.05]:null,'Valf adası']],
 faults:[[[10.1,1.05,.2],'Beslemede boru sıkışır'],[[9.05,1.05,.1],'Reed sensör kayar: "itici ulaşmadı" alarmı'],[[11.5,1.3,.25],'Bıçak körleşir: çapaklı kesim'],[[12.48,1.05,.18],'Mil motoru veya kavrama kayar'],[[11.95,.95,.68],'Fotosel kirlenir: yanlış sayım']],
 read:t=>{const f=frac(t/8);return[['Boru boyu','3 × 400 mm'],['Kesilen parça',Math.floor(t/8)*3+(f>.5?3:0)],['Çevrim','8 s']]}},
-{id:'pano',grp:'pano',name:'Elektrik panosu',cyc:24,cam:[18.4,1.2,0,3.2,.35,.15],
-text:'Hattın beyni burada. Ana şalterden gelen enerji sigortalardan geçer, 24 V güç kaynağı PLC\'yi ve sensörleri besler, PLC Profinet üzerinden inverterlere ve servoya komut verir, emniyet rölesi acil stop zincirini izler.',photos:[],
-steps:[['Ana şalter ve enerji girişi','Fabrika dağıtımından gelen 400 V üç faz, kapağa kilitli sarı-kırmızı ana şalterden panoya girer.','Pano kapağı ana şalter kapalıyken açılır. Bakımda LOTO kilidi bu şaltere takılır.',[17.5,1.8,0,1.4,.35,.15]],
-['Sigortalar (MCB) ve koruma','Her motor ve devre ayrı otomatik sigortayla korunur; kısa devrede yalnız o devre açar.','Sigorta seçimi kablo kesiti ve yük akımına göre yapılır; atan sigorta arızanın yerini gösterir.',[17.8,1.78,0,1.1,.3,.12]],
-['24 V güç kaynağı','Güç kaynağı 230 V\'u 24 V DC\'ye çevirir; PLC, sensörler, valfler ve röleler bununla çalışır.','Yeşil LED çıkışın var olduğunu gösterir. 24 V düşerse bütün sensörler aynı anda kaybolur.',[18.3,1.78,0,1.0,.3,.12]],
-['PLC ve I/O','Mavi kablolar klemenslerden gelen sensör sinyallerini PLC girişlerine taşır; I/O LED\'leri her sinyalde yanar.','S7-1200 CPU ve giriş/çıkış modülleri. Online izlemede bu LED\'ler ile TIA Portal\'daki tag durumları aynı olmalı.',[17.65,1.3,0,1.0,.25,.12]],
-['Profinet ve sürücüler','PLC, Profinet anahtarı üzerinden inverterlere ve servoya hız ve konum komutu gönderir (yeşil sinyaller).','İnverter ekranı frekansı ve arıza kodunu gösterir; servo sürücü ekranı durum kodunu gösterir.',[18.35,1.27,0,1.2,.3,.12]],
-['Kontaktörler ve emniyet rölesi','Küçük motorlar kontaktör ve termik ile sürülür. Sarı emniyet rölesi acil stop ve kapı switchlerini izler (sarı sinyal).','Emniyet rölesi açarsa sürücülerin STO girişi kesilir ve motorlar güvenli durur.',[17.75,.88,0,1.1,.3,.12]]],
-labels:[[[17.45,1.97,-.2],'Ana şalter'],[[17.78,1.9,-.2],'Sigortalar (MCB)'],[[18.3,1.91,-.2],'24 V güç kaynağı'],[[17.62,1.43,-.2],'PLC (S7-1200)'],[[17.95,1.43,-.2],'Profinet anahtarı'],[[18.33,1.45,-.18],'İnverterler'],[[18.6,1.45,-.18],'Servo sürücü'],[[17.59,.99,-.2],'Kontaktörler'],[[17.59,.74,-.2],'Termikler'],[[17.9,.98,-.2],'Emniyet rölesi'],[[18.0,.57,-.2],'Klemensler'],[[18.68,1.85,-.2],'Kablo kanalı'],[[17.79,1.95,-.2],'Tarak bara'],[[18.0,.36,-.2],'Topraklama barası'],[[17.8,.12,-.2],'Kablo rakorları'],[[19.8,1.78,.1],'Operatör paneli (HMI)'],[[19.8,2.7,-.2],'Sinyal kulesi'],[[19.8,.85,.1],'Acil stop']],
-faults:[[[18.24,1.33,-.17],'İnverter arıza kodu (aşırı akım, aşırı gerilim)'],[[17.5,.81,-.21],'Termik atar: motor aşırı yük'],[[18.3,1.8,-.2],'24 V düşer: bütün sensörler kaybolur'],[[18.0,.5,-.22],'Gevşek klemens: ara sıra arıza'],[[17.95,1.33,-.21],'Profinet bağlantısı kopar: sürücü kaybolur']],
-read:t=>[['Besleme','400 V AC'],['Kontrol','24 V DC'],['PLC','RUN']]},
+{id:'pano',grp:'pano',name:'Elektrik panosu',cyc:50,cam:[18.1,1.2,0,3.6,.3,.12],
+text:'Hat panosu üç bölmeden oluşur: +A1 güç, +A2 kontrol, +A3 sürücü. Yerleşim elektrik projesinin 16. sayfasıyla birebir aynı; yakınlaşınca her cihazın üstünde proje kodu (−Q0, −F1, −A1…) görünür.',photos:[],
+steps:[['+A1 · Enerji girişi ve ana şalter','400 V üç faz −W40 kablosuyla gelir, −Q0 ana şaltere ve −F0 ana sigortalara girer. Bütün pano buradan beslenir.','Bakımda LOTO kilidi −Q0\'a takılır. Proje sayfa 4: güç dağıtımı.',CU('-Q0',0,1.1,.25,.1)],
+['+A1 · Sürücü sigortaları ve 230 V devreleri','−F1, −F2, −F3 sürücüleri besler; −F10…−F13 kontrol, pano fanı, brülör ve çember makinesi devreleridir.','Atan sigorta arızanın hangi devrede olduğunu söyler. Sayfa 4.',CU('-F3',0,1.0,.2,.1)],
+['+A1 · 24 V güç kaynakları','−G1 PLC ve sensörleri, −G2 valf, lamba ve bobinleri besler. Alttaki −F21…−F26 her 24 V devresini ayrı korur.','Bütün sensörler aynı anda kaybolduysa önce −F22\'ye bak. Sayfa 7.',CU('-G1',-.1,1.0,.15,.12)],
+['+A1 · Motor koruma şalterleri ve kontaktörler','Her direkt yolvermeli motorun bir motor koruma şalteri (−Q3…−Q10) ve altında bir kontaktörü (−K3…−K10) var.','MKŞ ayarı = motor etiket akımı. −Q5 ve −Q6\'nın yardımcı kontağı PLC\'ye gider (%I10.5, %I9.6). Sayfa 6.',CU('-Q6',-.12,1.1,.2,.12)],
+['+A2 · PLC ve kartlar','−A1 CPU 1214C ve sağında −A2…−A6: DI16, DI16, DQ16, RTD, AQ2. TIA projesindeki donanımla aynı sıra.','Kart LED\'i yanıyorsa sinyal karta gelmiştir; TIA online izlemede aynı bit TRUE olmalı. Sayfa 9–14.',CU('-A3',0,.8,.1,.1)],
+['+A2 · Emniyet röleleri ve Profinet','−K40 acil stop, −K41 kesme koruyucusu, −K42 recutter kapağı. −A10 switch PLC\'yi HMI\'a bağlar.','Emniyet rölesi açınca sürücülerin STO girişi kesilir ve kontaktör bobinleri enerjisiz kalır. Sayfa 8 ve 15.',CU('-K41',0,.8,.25,.1)],
+['+A2 · Klemensler','−X2 dijital girişler, −X3 çıkışlar, −X4 analog. Sahadan gelen her tel önce bir klemense girer, oradan karta gider.','Klemens planı (sayfa 17) adresten klemense ve kabloya götürür. Ölçüm hep klemensten yapılır.',CU('-X2',0,.9,0,.12)],
+['+A3 · Sürücüler','−U1 sarma (7,5 kW) ve −U2 dilme (5,5 kW) inverterleri, −U3 uçar kesme servosu. Altta hat şokları ve fren direnci.','Ekrandaki arıza kodu ilk ipucudur (F30001 aşırı akım gibi). Sayfa 5.',CU('-U1',0,1.3,-.25,.1)],
+['Alt bölüm · EMC ve PE baraları','Kablolar alttan girer. Ekranlı kabloların ekranı bakır EMC barasına, koruma iletkenleri yeşil PE barasına bağlanır.','Analog değer zıplıyorsa önce ekran bağlantısına bak. Sayfa 14 ve 16.',[PX0+1.2,.42,-.1,1.9,0,.2]],
+['Sahadan panoya: sinyal yolu','Recutter itici sensörü −B31 → saha kutusu +F2 (−X11) → tavadaki −W11 kablosu → panoda −X2 → −A3 kartı, %I10.0. Mavi noktalar sinyalin yolunu gösterir.','Arızada aynı yolu geriye doğru ölç: sensör LED\'i, saha klemensi, pano klemensi, kart LED\'i, TIA online. Proje sayfa 20.',[14.4,1.8,-.7,8.5,.6,.38]]],
+labels:[[()=>PZ['-Q0'],'Ana şalter −Q0'],[()=>PZ['-G1'],'24 V −G1 / −G2'],[()=>PZ['-Q6'],'Motor koruma −Q3…−Q10'],[()=>PZ['-K6'],'Kontaktörler −K3…−K10'],[()=>PZ['-A1'],'PLC −A1'],[()=>PZ['-A5'],'Kartlar −A2…−A6'],[()=>PZ['-K41'],'Emniyet röleleri −K40…−K42'],[()=>PZ['-A10'],'Profinet −A10'],[()=>PZ['-X2'],'Klemensler −X2'],[()=>PZ['-U1'],'İnverter −U1'],[()=>PZ['-U2'],'İnverter −U2'],[()=>PZ['-U3'],'Servo −U3'],[()=>[PX0+1.2,.33,-.25],'EMC / PE baraları'],[[16.2,2.6,-1.45],'Kablo tavası'],[[11.4,1.6,-1.15],'Saha kutusu +F2'],[[19.8,2.0,.05],'Operatör panosu +O1']],
+faults:[[PZ['-U1'].slice(),'İnverter arıza kodu: F30001 aşırı akım, F30002 DC aşırı gerilim'],[PZ['-Q7'].slice(),'Motor koruma şalteri atar: aşırı yük ya da faz kaybı'],[PZ['-F22'].slice(),'−F22 atar: bütün sensörler aynı anda kaybolur'],[PZ['-X2'].slice(),'Gevşek klemens: ara sıra gelen arıza'],[PZ['-K40'].slice(),'Emniyet rölesi resetlenmez: kanal hatası'],[PZ['-E1'].slice(),'Fan filtresi tıkalı: sürücüler ısınır (F30004)']],
+read:t=>[['Besleme','400 V 3~'],['Kontrol','24 V DC'],['PLC','RUN'],['%I10.0',Math.sin(t*1.3)>0?'1 (itici ileri)':'0']]},
 {id:'paket',grp:'paket',name:'Paketleme',cyc:6,ss:[0,.45,.7],
 text:'Masura kutuları rulolu masada çember makinesine gelir; kemerin altında plastik çember atılır, kutu etiketlenip palete gider.',
 photos:[['paketleme-cember.jpg','Otomatik çember makinesi']],
@@ -550,8 +578,8 @@ Q.blades.forEach(b=>b.st=[3,0,0,0]);
 Q.pcs.forEach((p,i)=>{let x=tx-.4+i*.4+(cut?(i-1)*.03:0),y=1.05,z=0,vis=true;
 if(g>.65&&g<=.8){const k=(g-.65)/.15;y=1.05-.75*k*k;z=.78*k}else if(g>.8)vis=false;p.p=[x,y,z];p.vis=vis;p.st[2]=g<.65?tq*.6:0});
 E.tw&&(E.tw[0].em=1);E.leds.forEach((l,i)=>{const on=i===0||i===1||Math.sin(t*(3+i*1.7)+i)>.1;l.col=on?C.gn:[.1,.25,.12]});
-const PP=[[[17.6,.53,-.23],[17.6,1.08,-.23],[17.58,1.28,-.21]],[[17.6,.53,-.23],[17.6,1.08,-.23],[17.58,1.28,-.21]],[[17.95,1.38,-.21],[18.24,1.42,-.19]],[[17.95,1.38,-.21],[18.24,1.42,-.19]],[[17.9,.94,-.21],[18.6,1.1,-.19]],[[17.9,.94,-.21],[18.6,1.1,-.19]]];
-E.pul.forEach((m,k)=>{const pts=PP[k],g=frac(t*.6+k*.5);const L=pts.length-1,x=g*L,i=Math.min(L-1,Math.floor(x)),u=x-i,a=pts[i],b=pts[i+1];m.p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]});
+const PP=PPATH;
+E.pul.forEach((m,k)=>{const pts=PP[k],g=frac(t*(k<2?.09:.35)+k*.5);const L=pts.length-1,x=g*L,i=Math.min(L-1,Math.floor(x)),u=x-i,a=pts[i],b=pts[i+1];m.p=[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]});
 const pf=frac(tp/6),pxx=pf<.45?13+pf/.45*1:pf<.7?14:14+(pf-.7)/.3*1.1;Pk.box.p=[pxx,1.08,0];Pk.band.vis=pf>.55;Pk.band.p=[pxx,1.08,0];
 }
 
@@ -647,25 +675,25 @@ steps:[{n:'Alarm: sıcaklık 850 °C',d:'HMI\'da sıcaklık birden 850 °C göst
 f(i,p){if(i<=4)hide(R.flame);if(i===2)off(R.ptg,[0,.5*p,0]);if(i===3)off(R.ptg,[0,.5,0]);if(i>=4)hide(R.ptg);if(i===4)show(R.pt2,[7.0,2.0-.5*p,.2]);if(i>=5)show(R.pt2,[7.0,1.5,.2])},
 labels:[[()=>R.pt2.vis?[7.0,1.3+R.pt2.p[1]-1.5+.45,.25]:null,'Yeni PT100'],[()=>rep.i>=2&&rep.i<=3?[7.0,1.3+R.ptg.p[1]-1.5+.45,.25]:null,'Kopuk PT100']]},
 {id:'inverter',st:'pano',grp:'line',name:'İnverter aşırı akım arızası',time:'≈ 40 dk',hl:()=>[E.inv[0]],
-steps:[{n:'Alarm: F0001 aşırı akım',d:'Sarma hattı aniden durdu. Panodaki ilk inverterin ekranı kırmızı yanıp sönüyor, HMI\'da "inverter aşırı akım" alarmı var.',w:'Aşırı akımın nedeni motor, kablo, mekanik sıkışma veya çok kısa rampa olabilir; önce nedeni bul, hemen resetleme.',cam:[18.24,1.3,0,1.1,.25,.1],dur:7,state:'alarm',alarm:'ALARM: Sarma inverteri F0001 (aşırı akım)'},
-{n:'Arıza kodunu oku ve kaydet',d:'İnverter ekranından arıza kodu ve arıza anındaki akım okunur; arıza geçmişi not edilir.',w:'Aynı arıza sık tekrarlıyorsa geçmiş kayıtları karşılaştır.',cam:[18.24,1.33,0,.55,.15,.05],dur:6,state:'stop'},
-{n:'Panoyu enerjisiz bırak, kilitle',d:'Ana şalter kapatılır, kilit ve etiket takılır. İnverterin DC barasındaki kondansatörlerin boşalması için birkaç dakika beklenir ve ölçerek doğrulanır.',w:'İnverter kapalı görünse de içinde tehlikeli gerilim kalabilir; etiketindeki bekleme süresine uy.',cam:[17.45,1.82,0,1.0,.3,.1],dur:7,state:'lock',lock:[17.45,1.72,-.2]},
-{n:'Motor izolasyonunu ölç',d:'Motor kablosu inverterden ayrılır; izolasyon test cihazıyla (megger) U, V, W fazları ile toprak arası 500 V\'ta ölçülür.',w:'Ölçüm sırasında inverteri ayır; megger gerilimi inverterin içini bozabilir.',cam:[18.24,1.15,0,.9,.3,.15],dur:7,state:'lock',lock:[17.45,1.72,-.2],mm:[18.36,1.12,-.12],mmLab:'Megger: 120 MΩ (iyi)'},
-{n:'Mekanik kontrol',d:'Sarma motoru ve tahrik tamburu elle çevrilir; sıkışma, rulman sesi veya kayış aşırı gerginliği kontrol edilir.',w:'Mekanik sıkışma da motor akımını yükseltir ve aynı arızayı verir.',cam:[-2.6,1.0,-.42,1.8,3.5,.5],dur:7,state:'lock',lock:[17.45,1.72,-.2],wr:[-2.3,1.42,-.42,'y']},
-{n:'Rampa ve akım ayarını kontrol et',d:'İnverter parametrelerinde hızlanma rampası ve akım limiti kontrol edilir; rampa çok kısaysa uzatılır.',w:'Parametre değişikliğini kaydet ve yedeğini al.',cam:[18.24,1.3,0,.8,.2,.08],dur:6,state:'stop'},
-{n:'Enerji ver, resetle, dene',d:'Kilit kaldırılır, ana şalter açılır, arıza resetlenir; hat yavaş hızda çalıştırılıp motor akımı izlenir.',w:'Arıza tekrar ederse çalıştırmayı sürdürme; motoru veya kabloyu değiştir.',cam:[18.0,1.3,0,1.6,.3,.12],dur:8,rate:.35,state:'test'}],
+steps:[{n:'Alarm: F30001 aşırı akım',d:'Sarma hattı aniden durdu. Sürücü bölmesindeki −U1 inverterinin ekranı kırmızı yanıp sönüyor; inverterin arıza çıkışı PLC\'ye %I8.7 olarak geliyor ve HMI\'da alarm 4 var.',w:'Aşırı akımın nedeni motor, kablo, mekanik sıkışma veya çok kısa rampa olabilir; önce nedeni bul, hemen resetleme.',cam:CU('-U1',0,1.1,.25,.1),dur:7,state:'alarm',alarm:'ALARM 4: Sarma inverteri arıza (F30001 aşırı akım)'},
+{n:'Arıza kodunu oku ve kaydet',d:'İnverter ekranından arıza kodu ve arıza anındaki akım okunur; arıza geçmişi not edilir.',w:'Aynı arıza sık tekrarlıyorsa geçmiş kayıtları karşılaştır.',cam:CU('-U1',.07,.55,.15,.05),dur:6,state:'stop'},
+{n:'Panoyu enerjisiz bırak, kilitle',d:'Ana şalter kapatılır, kilit ve etiket takılır. İnverterin DC barasındaki kondansatörlerin boşalması için birkaç dakika beklenir ve ölçerek doğrulanır.',w:'İnverter kapalı görünse de içinde tehlikeli gerilim kalabilir; etiketindeki bekleme süresine uy.',cam:CU('-Q0',0,1.0,.3,.1),dur:7,state:'lock',lock:LQ},
+{n:'Motor izolasyonunu ölç',d:'Motor kablosu inverterden ayrılır; izolasyon test cihazıyla (megger) U, V, W fazları ile toprak arası 500 V\'ta ölçülür.',w:'Ölçüm sırasında inverteri ayır; megger gerilimi inverterin içini bozabilir.',cam:CU('-U1',-.15,.9,.3,.15),dur:7,state:'lock',lock:LQ,mm:[PZ['-U1'][0]+.12,PZ['-U1'][1]-.2,PZ['-U1'][2]+.05],mmLab:'Megger: 120 MΩ (iyi)'},
+{n:'Mekanik kontrol',d:'Sarma motoru ve tahrik tamburu elle çevrilir; sıkışma, rulman sesi veya kayış aşırı gerginliği kontrol edilir.',w:'Mekanik sıkışma da motor akımını yükseltir ve aynı arızayı verir.',cam:[-2.6,1.0,-.42,1.8,3.5,.5],dur:7,state:'lock',lock:LQ,wr:[-2.3,1.42,-.42,'y']},
+{n:'Rampa ve akım ayarını kontrol et',d:'İnverter parametrelerinde hızlanma rampası ve akım limiti kontrol edilir; rampa çok kısaysa uzatılır.',w:'Parametre değişikliğini kaydet ve yedeğini al.',cam:CU('-U1',0,.8,.2,.08),dur:6,state:'stop'},
+{n:'Enerji ver, resetle, dene',d:'Kilit kaldırılır, ana şalter açılır, arıza resetlenir; hat yavaş hızda çalıştırılıp motor akımı izlenir.',w:'Arıza tekrar ederse çalıştırmayı sürdürme; motoru veya kabloyu değiştir.',cam:CU('-U1',0,1.6,.3,.12),dur:8,rate:.35,state:'test'}],
 f(i,p){touch(E.disp[0]);if(i<=1){E.disp[0].col=Math.sin(t*8)>0?[.95,.15,.15]:[.4,.05,.05]}else if(i<=5){E.disp[0].col=[.08,.08,.08]}
 touch(E.msh);E.msh.r=[0,0,i>=2&&i<=5?PI/2:i===6?PI/2*(1-Math.min(1,p*3)):0];if(i>=2&&i<=5){E.disp.forEach(d=>{touch(d);d.col=[.08,.08,.08]});touch(E.sdisp);E.sdisp.col=[.08,.08,.08];E.leds.forEach(l=>{touch(l);l.col=[.1,.12,.1]})}},
-labels:[[()=>rep.i<=1?[18.24,1.42,-.17]:null,'Arıza kodu F0001'],[()=>[17.45,1.97,-.2],'Ana şalter'],[()=>rep.i===4?[-2.62,.85,-.42]:null,'Sarma motoru']]},
-{id:'termik',st:'pano',grp:'line',name:'Termik attı, kontaktör değişimi',time:'≈ 30 dk',hl:()=>[E.th[0],E.cont[0]],
-steps:[{n:'Alarm: termik attı',d:'Tutkal pompası durdu, HMI\'da "pompa termik attı" alarmı var. Panoda ilk termik kırmızı yanıp sönüyor.',w:'Termik motoru aşırı akımdan korur; nedenini bulmadan resetleme.',cam:[17.55,.85,0,.8,.3,.12],dur:6,rate:1,state:'alarm',alarm:'ALARM: Tutkal pompası termik attı'},
-{n:'Akımı ölç',d:'Pens ampermetreyle pompa motorunun faz akımları ölçülür ve motor etiketindeki nominal akımla karşılaştırılır.',w:'Fazlardan biri sıfırsa faz kaybı vardır; motor iki fazda kalıp ısınır.',cam:[17.6,.9,0,.8,.35,.15],dur:7,state:'stop',mm:[17.62,1.0,-.15],mmLab:'Pens ampermetre: 0 A / 3,1 A / 3,0 A'},
-{n:'Enerjiyi kes, kilitle',d:'Ana şalter kapatılır, kilitlenir; kontaktör girişinde gerilim olmadığı ölçülerek doğrulanır.',w:'',cam:[17.45,1.82,0,1.0,.3,.1],dur:6,state:'lock',lock:[17.45,1.72,-.2]},
-{n:'Kontaktörü sök',d:'Kontaktör kontakları yanmış, bir faz iletmiyor. Kablolar etiketlenip sökülür, kontaktör raydan çıkarılır.',w:'Kablo etiketleri sonradan yanlış bağlantıyı önler.',cam:[17.5,.9,0,.7,.4,.15],dur:7,state:'lock',lock:[17.45,1.72,-.2],wr:[17.5,.95,-.2,'z']},
-{n:'Yeni kontaktörü tak',d:'Aynı tip ve bobin gerilimindeki kontaktör raya takılır, kablolar sıkılır.',w:'Bobin gerilimi (24 V DC veya 230 V AC) aynı olmalı.',cam:[17.5,.9,0,.7,.4,.15],dur:7,state:'lock',lock:[17.45,1.72,-.2],wr:[17.5,.95,-.2,'z']},
-{n:'Termiği resetle, dene',d:'Termik ayarı motor nominal akımına göre kontrol edilir, mavi reset butonuna basılır; kilit kaldırılıp pompa çalıştırılır ve akım yeniden ölçülür.',w:'',cam:[17.55,.85,0,.9,.3,.12],dur:8,rate:.35,state:'test'}],
+labels:[[()=>rep.i<=1?[PZ['-U1'][0],PZ['-U1'][1]+.12,PZ['-U1'][2]]:null,'Arıza kodu F30001'],[()=>[PZ['-Q0'][0],PZ['-Q0'][1]+.1,PZ['-Q0'][2]],'Ana şalter −Q0'],[()=>rep.i===4?[-2.62,.85,-.42]:null,'Sarma motoru']]},
+{id:'termik',st:'pano',grp:'line',name:'Motor koruma şalteri attı, kontaktör değişimi',time:'≈ 30 dk',hl:()=>[E.th[0],E.cont[0]],
+steps:[{n:'Alarm 6: tutkal seviyesi dolmadı',d:'PLC pompaya çalış komutu veriyor (%Q0.5 LED\'i yanıyor) ama seviye yükselmiyor; 60 s sonra alarm 6 geldi. Panoda tutkal pompasının motor koruma şalteri −Q7 atmış.',w:'Motor koruma şalteri motoru aşırı akımdan korur; nedenini bulmadan tekrar kapatma.',cam:CU('-Q7',-.1,.9,.3,.12),dur:6,rate:1,state:'alarm',alarm:'ALARM 6: Tutkal seviyesi dolmadı (−Q7 attı)'},
+{n:'Akımı ölç',d:'Pens ampermetreyle pompa motorunun faz akımları ölçülür ve motor etiketindeki nominal akımla karşılaştırılır.',w:'Fazlardan biri sıfırsa faz kaybı vardır; motor iki fazda kalıp ısınır.',cam:CU('-K7',0,.8,.35,.15),dur:7,state:'stop',mm:[PZ['-K7'][0]+.03,PZ['-K7'][1]-.08,PZ['-K7'][2]+.05],mmLab:'Pens ampermetre: 0 A / 3,1 A / 3,0 A'},
+{n:'Enerjiyi kes, kilitle',d:'Ana şalter kapatılır, kilitlenir; kontaktör girişinde gerilim olmadığı ölçülerek doğrulanır.',w:'',cam:CU('-Q0',0,1.0,.3,.1),dur:6,state:'lock',lock:LQ},
+{n:'Kontaktörü sök',d:'−K7 kontaktörünün kontakları yanmış, bir faz iletmiyor. Kablolar etiketlenip sökülür, kontaktör raydan çıkarılır.',w:'Kablo etiketleri sonradan yanlış bağlantıyı önler.',cam:CU('-K7',0,.7,.4,.15),dur:7,state:'lock',lock:LQ,wr:[PZ['-K7'][0],PZ['-K7'][1]+.02,PZ['-K7'][2]+.02,'z']},
+{n:'Yeni kontaktörü tak',d:'Aynı tip ve bobin gerilimindeki kontaktör raya takılır, kablolar sıkılır.',w:'Bobin gerilimi (24 V DC veya 230 V AC) aynı olmalı.',cam:CU('-K7',0,.7,.4,.15),dur:7,state:'lock',lock:LQ,wr:[PZ['-K7'][0],PZ['-K7'][1]+.02,PZ['-K7'][2]+.02,'z']},
+{n:'Şalteri kapat, dene',d:'−Q7\'nin ayarı motor etiket akımına (1 A) göre kontrol edilir, döner kolu tekrar açık konuma çevrilir; kilit kaldırılıp pompa çalıştırılır ve akım yeniden ölçülür.',w:'',cam:CU('-Q7',-.1,1.0,.3,.12),dur:8,rate:.35,state:'test'}],
 f(i,p){if(i===3&&p>.4){off(E.cont[0],[0,0,.35*(p-.4)/.6],1-.7*(p-.4)/.6)}if(i===4){off(E.cont[0],[0,0,.35*(1-p)])}touch(E.msh);E.msh.r=[0,0,i>=2&&i<=4?PI/2:0]},
-labels:[[()=>[17.5,.74,-.2],'Termik'],[()=>[17.5,1.0,-.2+E.cont[0].p[2]+.27],'Kontaktör'],[()=>rep.i===5?[17.5,.83,-.2]:null,'Reset butonu']]},
+labels:[[()=>[PZ['-Q7'][0],PZ['-Q7'][1]+.06,PZ['-Q7'][2]],'Motor koruma −Q7'],[()=>[PZ['-K7'][0],PZ['-K7'][1]+.06,E.cont[0].p[2]+.05],'Kontaktör −K7'],[()=>rep.i===5?[PZ['-Q7'][0],PZ['-Q7'][1],PZ['-Q7'][2]+.03]:null,'Döner kol']]},
 {id:'cember',st:'paket',grp:'paket',name:'Çember bandı sıkışması',time:'≈ 15 dk',hl:()=>[Pk.jam,Pk.cov],
 steps:[{n:'Alarm: bant sıkıştı',d:'Kutu kemerin altında bekliyor, çember atılmadı; makine "bant besleme hatası" veriyor.',w:'',cam:[14,.8,0,1.6,.4,.25],dur:6,state:'alarm',alarm:'ALARM: Çember bandı besleme hatası'},
 {n:'Durdur ve kilitle',d:'Çember makinesi kendi şalterinden kapatılır ve kilitlenir.',w:'Isıtıcı (kaynak) bıçağı sıcaktır; dokunma.',cam:[14,.55,.65,1.0,.3,.15],dur:6,state:'lock',lock:[14.15,.45,.79]},
@@ -738,7 +766,7 @@ let cur=0,t=0,spd=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matc
 const ssOf=s=>s.ss||s.steps.map((_,i)=>i/s.steps.length);
 function stepAt(s,f){const ss=ssOf(s),n=ss.length;for(let i=0;i<n;i++){const a=ss[i],b=i+1<n?ss[i+1]:ss[0]+1;const d=frac(f-a);if(d<b-a)return[i,d/(b-a)]}return[0,0]}
 const tabs=$('tabs');tabs.innerHTML=stations.map((s,i)=>`<button role="tab" aria-selected="${i===0}">${esc(s.name)}</button>`).join('');
-const ov=$('ov');let labEls=[],fltEls=[];
+const ov=$('ov');let labEls=[],fltEls=[],bmkEls=[];
 const tgOf=s=>s.grp?tg[s.grp]:t;
 const camOf=c=>typeof c==='function'?c():c;
 function applyStepCam(){if(rep){setWant(camOf(rep.sc.steps[rep.i].cam));return}const s=stations[cur],[i]=stepAt(s,frac(tgOf(s)/s.cyc));setWant(s.steps[i][3]||s.cam)}
@@ -765,7 +793,7 @@ function load(i){if(rep&&stations[i].id!==rep.sc.st)endRep(true);cur=i;const s=s
 $('st').textContent=s.name;$('sx').textContent=s.text;
 renderStationSteps(s);renderReps();
 $('faults').innerHTML=s.faults.map(f=>`<li>${esc(f[1])}</li>`).join('');
-ov.innerHTML='';labEls=s.labels.map(l=>{const d=document.createElement('div');d.className='lb';d.textContent=l[1];d.title='Yakınlaştır';d.onclick=()=>{const q=typeof l[0]==='function'?l[0]():l[0];if(q){setFollow(false);want.t=q.slice();want.d=.9}};ov.appendChild(d);return[d,l[0]]});
+ov.innerHTML='';bmkEls=s.id==='pano'?E.bmk.filter(b=>b[1]!=='PE'&&b[1]!=='-XE').map(b=>{const d=document.createElement('div');d.className='lbk';d.textContent=b[1].replace('-','−');d.title=b[0]+b[1]+' · '+b[2];ov.appendChild(d);return[d,b[3]]}):[];labEls=s.labels.map(l=>{const d=document.createElement('div');d.className='lb';d.textContent=l[1];d.title='Yakınlaştır';d.onclick=()=>{const q=typeof l[0]==='function'?l[0]():l[0];if(q){setFollow(false);want.t=q.slice();want.d=.9}};ov.appendChild(d);return[d,l[0]]});
 fltEls=s.faults.map((f,k)=>{const d=document.createElement('div');d.className='fb';d.textContent=k+1;ov.appendChild(d);return[d,f[0]]});
 FM.forEach((m,k)=>{const f=s.faults[k];m.vis=!!f&&showF&&!rep;if(f)m.p=f[0].slice()});
 const ph=[];$('phwrap').hidden=true;$('photos').innerHTML=ph.map(p=>`<button data-src="img/${esc(p[0])}" data-cap="${esc(p[1])}"><img src="img/${esc(p[0])}" alt="${esc(p[1])}" loading="lazy"><span>${esc(p[1])}</span></button>`).join('');
@@ -800,6 +828,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*spd;last=now;if(playin
 const k=1-Math.exp(-Math.min(.05,dt||.016)*2.6/Math.max(spd,.5));cam.t=add(cam.t,sc(sub(want.t,cam.t),k));cam.d+=(want.d-cam.d)*k;cam.yaw+=(want.yaw-cam.yaw)*k;cam.pitch+=(want.pitch-cam.pitch)*k;
 render();
 for(const [el,p,tx] of repLabs){const pp=p();const q=pp&&proj(pp);if(tx&&typeof tx==='function')el.textContent=tx();else if(el.textContent!==tx)el.textContent=tx;if(!q){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+6).toFixed(1)}px,${(q[1]-11).toFixed(1)}px)`}}
+for(const [el,p] of bmkEls){const q=proj(p);if(rep||!showL||cam.d>2.2||!q||q[0]<-30||q[0]>cv.clientWidth+30||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]-14).toFixed(1)}px,${(q[1]-9).toFixed(1)}px)`}}
 for(const [el,p] of labEls){const q=proj(typeof p==='function'?p():p);if(rep||!showL||!q||q[0]<-50||q[0]>cv.clientWidth+50||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+6).toFixed(1)}px,${(q[1]-11).toFixed(1)}px)`}}
 for(const [el,p] of fltEls){const q=proj(p);if(!showF||!q){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+16).toFixed(1)}px,${(q[1]-16).toFixed(1)}px)`}}
 requestAnimationFrame(loop)}
