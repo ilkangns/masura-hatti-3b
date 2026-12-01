@@ -54,7 +54,7 @@ button[aria-pressed=true],button[aria-selected=true]{background:var(--accent);bo
 #rb b{font:600 14px Barlow,sans-serif;color:#14181b;background:rgba(255,255,255,.92);border-radius:6px;padding:5px 9px}
 #rb button{pointer-events:auto;min-height:36px;margin-left:auto;background:#fff;color:#14181b}
 .chip{font:700 13px Barlow,sans-serif;border-radius:6px;padding:5px 9px;color:#fff;background:#555}
-.chip.alarm{background:#cf2139}.chip.lock{background:#f2c230;color:#111;border:2px dashed #111}.chip.stop{background:#555}.chip.test{background:#1f63d8}.chip.run{background:#2a9d4a}
+.chip.mont{background:#7a4fd0}.chip.alarm{background:#cf2139}.chip.lock{background:#f2c230;color:#111;border:2px dashed #111}.chip.stop{background:#555}.chip.test{background:#1f63d8}.chip.run{background:#2a9d4a}
 #al{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:calc(100% - 20px);background:#cf2139;color:#fff;font:600 14px Barlow,sans-serif;padding:6px 12px;border-radius:6px;animation:blink 1.2s ease-in-out infinite;text-align:center}
 @keyframes blink{50%{opacity:.55}}
 @media(prefers-reduced-motion:reduce){#al{animation:none}}
@@ -349,56 +349,58 @@ const PX0=16.9,PTOP=2.1,PZP=-.32,SEC={'+A1':0,'+A2':1,'+A3':2};
 const hx=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
 const PDEP=b=>/^-U[12]/.test(b)?.2:b==='-U3'?.18:/^-L/.test(b)?.14:b==='-R3'?.08:b==='-Q0'?.1:/^-G/.test(b)?.11:/^-A\d/.test(b)?.08:/^-K(4|2)/.test(b)?.09:/^-K/.test(b)?.1:/^-Q/.test(b)?.09:/^-F/.test(b)?.07:/^-X/.test(b)?.05:b==='-E1'?.04:b==='PE'||b==='-XE'?.02:.06;
 const PZ={};
+const MG={plate:[],rails:[],ducts:[],lids:[],dev:[],w:[],trayc:[]};
 // gövde: 3 bölme
 for(let i=0;i<3;i++){const x=PX0+i*.8+.4;
 bx([x,1.1,-.36],[.8,2.0,.04],C.gr);bx([x,2.1,-.16],[.8,.04,.44],C.gr);bx([x,.1,-.16],[.8,.04,.44],C.gr);
-bx([x,1.1,-.335],[.76,1.96,.01],[.93,.93,.9]);bx([x,.05,-.16],[.8,.1,.44],C.dk)}
+MG.plate.push(bx([x,1.1,-.335],[.76,1.96,.01],[.93,.93,.9]));bx([x,.05,-.16],[.8,.1,.44],C.dk)}
 for(const x of [PX0,PX0+.8,PX0+1.6,PX0+2.4])bx([x,1.1,-.16],[.03,2.0,.44],C.gr);
 // kapaklar: +A1 sola, +A3 sağa açık; +A2 kapağı sökülmüş
 E.door=grp([PX0,1.1,.06]);bx([.4,0,0],[.8,2.0,.025],C.gr,{par:E.door});bx([.4,.55,-.02],[.42,.3,.01],[.95,.95,.97],{par:E.door});bx([.74,0,.02],[.03,.16,.03],C.dk,{par:E.door});E.door.r=[0,-2.05,0];
 for(let k=0;k<4;k++)bx([.4,.5+k*.035,-.026],[.36,.012,.004],[.4,.42,.45],{par:E.door});
 const D3=grp([PX0+2.4,1.1,.06]);bx([-.4,0,0],[.8,2.0,.025],C.gr,{par:D3});bx([-.4,-.55,.016],[.3,.3,.01],[.55,.58,.62],{par:D3,col2:[.35,.37,.4],st:[2,0,0,0]});D3.r=[0,2.05,0];
 // kanallar ve raylar
-for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000;bx([x,y,PZP+.03],[w/1000,h/1000,.06],[.74,.76,.79]);bx([x,y,PZP+.061],[w/1000*.96,h/1000*.9,.002],[.84,.86,.88])}
-for(const [s,y] of PANL.R){bx([PX0+SEC[s]*.8+.4,PTOP-y/1000,PZP+.006],[.74,.035,.012],C.ss)}
+for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000;MG.ducts.push(bx([x,y,PZP+.03],[w/1000,h/1000,.06],[.74,.76,.79]));MG.lids.push(bx([x,y,PZP+.061],[w/1000*.96,h/1000*.9,.002],[.84,.86,.88]))}
+for(const [s,y] of PANL.R){MG.rails.push(bx([PX0+SEC[s]*.8+.4,PTOP-y/1000,PZP+.006],[.74,.035,.012],C.ss))}
 // cihazlar
 const wireC={p:[.08,.08,.09],d:[.12,.2,.55],r:[.75,.12,.12],b:[.15,.3,.75]};
-const stub=(x,y0,y1,z,c)=>bx([x,(y0+y1)/2,z],[.004,Math.abs(y1-y0),.004],c);
-for(const [s,b,nm,dx,dy,w,h,col] of PANL.L){
+const stub=(x,y0,y1,z,c)=>{const n=bx([x,(y0+y1)/2,z],[.004,Math.abs(y1-y0),.004],c);n.w=c===wireC.p?'p':c===wireC.d?'d':c===wireC.r?'r':'b';n.y0=y0;n.y1=y1;MG.w.push(n);return n};
+const BD=(s,b,nm,dx,dy,w,h,col)=>{
  const W_=w/1000,H_=h/1000,d=PDEP(b),x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000,z=PZP+d/2,c=hx(col),zf=PZP+d;
  PZ[s+b]=[x,y,zf];if(!PZ[b])PZ[b]=[x,y,zf];E.bmk.push([s,b,nm,[x,y+H_/2+.025,zf]]);
- if(b==='-Q0'){E.ms=bx([x,y,z],[W_,H_,d],c);E.msh=bx([x,y,zf+.02],[.11,.026,.03],C.rd,{r:[0,0,0]});bx([x,y,zf+.005],[.06,.06,.01],C.yl);continue}
- if(b==='-F0'){for(let k=0;k<3;k++){bx([x-W_/3+k*W_/3,y,z],[W_/3-.008,H_,d],c);bx([x-W_/3+k*W_/3,y,zf+.003],[.018,H_*.5,.006],[.55,.57,.6])}continue}
- if(/^-F/.test(b)){const n=Math.max(1,Math.round(w/18));for(let k=0;k<n;k++){const mx=x-W_/2+(k+.5)*W_/n;const m=bx([mx,y,z],[W_/n-.002,H_,d],c);if(k===0){E.mcb.push(m);E.dev[b]=m}bx([mx,y+.005,zf+.006],[.008,.018,.012],C.bk);bx([mx,y-H_*.3,zf+.001],[.012,.01,.002],[.2,.4,.8]);stub(mx,y+H_/2,y+H_/2+.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p);stub(mx,y-H_/2,y-H_/2-.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p)}continue}
- if(/^-G/.test(b)){const g=bx([x,y,z],[W_,H_,d],c,{col2:[.45,.48,.5],st:[2,0,0,0]});if(b==='-G1')E.psu=g;E.leds.push(N(SPH(),C.gn,{p:[x+W_*.3,y+H_*.35,zf+.003],s:[.008,.008,.008],em:1}));for(let k=0;k<4;k++)bx([x-W_*.3+k*W_*.2,y-H_*.42,zf+.004],[.012,.012,.006],C.dk);stub(x,y+H_/2,y+H_/2+.06,zf-.03,wireC.p);stub(x-.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.r);stub(x+.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.b);continue}
+ if(b==='-Q0'){E.ms=bx([x,y,z],[W_,H_,d],c);E.msh=bx([x,y,zf+.02],[.11,.026,.03],C.rd,{r:[0,0,0]});bx([x,y,zf+.005],[.06,.06,.01],C.yl);return}
+ if(b==='-F0'){for(let k=0;k<3;k++){bx([x-W_/3+k*W_/3,y,z],[W_/3-.008,H_,d],c);bx([x-W_/3+k*W_/3,y,zf+.003],[.018,H_*.5,.006],[.55,.57,.6])}return}
+ if(/^-F/.test(b)){const n=Math.max(1,Math.round(w/18));for(let k=0;k<n;k++){const mx=x-W_/2+(k+.5)*W_/n;const m=bx([mx,y,z],[W_/n-.002,H_,d],c);if(k===0){E.mcb.push(m);E.dev[b]=m}bx([mx,y+.005,zf+.006],[.008,.018,.012],C.bk);bx([mx,y-H_*.3,zf+.001],[.012,.01,.002],[.2,.4,.8]);stub(mx,y+H_/2,y+H_/2+.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p);stub(mx,y-H_/2,y-H_/2-.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p)}return}
+ if(/^-G/.test(b)){const g=bx([x,y,z],[W_,H_,d],c,{col2:[.45,.48,.5],st:[2,0,0,0]});if(b==='-G1')E.psu=g;E.leds.push(N(SPH(),C.gn,{p:[x+W_*.3,y+H_*.35,zf+.003],s:[.008,.008,.008],em:1}));for(let k=0;k<4;k++)bx([x-W_*.3+k*W_*.2,y-H_*.42,zf+.004],[.012,.012,.006],C.dk);stub(x,y+H_/2,y+H_/2+.06,zf-.03,wireC.p);stub(x-.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.r);stub(x+.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.b);return}
  if(/^-Q\d/.test(b)){const q=bx([x,y,z],[W_,H_,d],c);E.th.push(q);bx([x,y+.01,zf+.005],[W_*.75,.03,.01],[.85,.86,.88]);cy('z',[x,y+.012,zf+.015],.014,.016,C.bk);bx([x,y+.012,zf+.024],[.004,.022,.004],C.rd);bx([x,y-H_*.32,zf+.002],[W_*.6,.012,.004],C.wh);
-  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.065,zf-.025,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.08,zf-.025,wireC.p)}continue}
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.065,zf-.025,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.08,zf-.025,wireC.p)}return}
  if(/^-K([3-9]|10)$/.test(b)){const k_=bx([x,y,z],[W_,H_,d],c);E.cont.push(k_);bx([x,y,zf+.003],[W_*.6,H_*.35,.006],[.6,.62,.65]);bx([x,y+H_*.32,zf+.002],[W_*.7,.012,.004],C.wh);
-  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.09,zf-.03,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.07,zf-.03,wireC.p)}stub(x+.018,y+H_/2,y+H_/2+.09,zf-.01,wireC.d);continue}
- if(/^-X/.test(b)){const n=Math.floor(w/8);for(let k=0;k<n;k++){const tc=b==='-X1'?(k%2?C.bl:[.75,.15,.15]):b==='-X0'?(k%4===3?C.gn:[.6,.62,.65]):(k%10===9?C.bl:[.62,.64,.68]);bx([x-W_/2+(k+.5)*.008,y,z],[.0065,H_,d],tc);if(k%2===0){stub(x-W_/2+(k+.5)*.008,y+H_/2,y+H_/2+.06,zf-.02,b==='-X0'?wireC.p:wireC.d);if(b!=='-X0')stub(x-W_/2+(k+.5)*.008,y-H_/2,y-H_/2-.06,zf-.02,wireC.d)}}bx([x,y+H_/2+.01,zf+.001],[W_,.012,.004],C.wh);continue}
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.09,zf-.03,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.07,zf-.03,wireC.p)}stub(x+.018,y+H_/2,y+H_/2+.09,zf-.01,wireC.d);return}
+ if(/^-X/.test(b)){const n=Math.floor(w/8);for(let k=0;k<n;k++){const tc=b==='-X1'?(k%2?C.bl:[.75,.15,.15]):b==='-X0'?(k%4===3?C.gn:[.6,.62,.65]):(k%10===9?C.bl:[.62,.64,.68]);bx([x-W_/2+(k+.5)*.008,y,z],[.0065,H_,d],tc);if(k%2===0){stub(x-W_/2+(k+.5)*.008,y+H_/2,y+H_/2+.06,zf-.02,b==='-X0'?wireC.p:wireC.d);if(b!=='-X0')stub(x-W_/2+(k+.5)*.008,y-H_/2,y-H_/2-.06,zf-.02,wireC.d)}}bx([x,y+H_/2+.01,zf+.001],[W_,.012,.004],C.wh);return}
  if(/^-A\d/.test(b)){bx([x,y,z],[W_,H_,d],c);bx([x,y+H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);bx([x,y-H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);
   const nl=b==='-A1'?8:6;for(let k=0;k<nl;k++){E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38+k*W_*.76/(nl-1),y+H_*.12,zf+.002],s:[.0045,.0045,.0045],em:1}))}
   if(b==='-A1'){E.cpu=PZ[s+b];bx([x+W_*.25,y-H_*.05,zf+.003],[.03,.022,.004],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38,y,zf+.003],s:[.006,.006,.006],em:1}))}
-  for(let k=0;k<6;k++){stub(x-W_*.35+k*W_*.14,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x-W_*.35+k*W_*.14,y-H_/2,y-H_/2-.07,zf-.02,wireC.d)}continue}
- if(b==='-A10'){E.sw=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<4;k++){bx([x-W_*.3+k*W_*.2,y-H_*.2,zf+.003],[.012,.012,.006],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.3+k*W_*.2,y-H_*.05,zf+.002],s:[.004,.004,.004],em:1}))}continue}
- if(/^-K4/.test(b)){const r=bx([x,y,z],[W_,H_,d],c);if(b==='-K40')E.saf=r;bx([x,y-H_*.15,zf+.003],[W_*.8,H_*.25,.006],[.25,.25,.27]);for(let k=0;k<3;k++)E.leds.push(N(SPH(),C.gn,{p:[x,y+H_*.25-k*.016,zf+.002],s:[.0045,.0045,.0045],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.d);continue}
- if(/^-K(2\d|1\d\d)$/.test(b)){bx([x,y-.01,z],[W_,H_*.6,d*.6],[.25,.25,.27]);bx([x,y+.02,zf-.01],[W_*.9,H_*.35,.03],[.95,.96,.97]);E.leds.push(N(SPH(),C.gn,{p:[x,y-.03,zf-.005],s:[.004,.004,.004],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.r);continue}
+  for(let k=0;k<6;k++){stub(x-W_*.35+k*W_*.14,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x-W_*.35+k*W_*.14,y-H_/2,y-H_/2-.07,zf-.02,wireC.d)}return}
+ if(b==='-A10'){E.sw=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<4;k++){bx([x-W_*.3+k*W_*.2,y-H_*.2,zf+.003],[.012,.012,.006],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.3+k*W_*.2,y-H_*.05,zf+.002],s:[.004,.004,.004],em:1}))}return}
+ if(/^-K4/.test(b)){const r=bx([x,y,z],[W_,H_,d],c);if(b==='-K40')E.saf=r;bx([x,y-H_*.15,zf+.003],[W_*.8,H_*.25,.006],[.25,.25,.27]);for(let k=0;k<3;k++)E.leds.push(N(SPH(),C.gn,{p:[x,y+H_*.25-k*.016,zf+.002],s:[.0045,.0045,.0045],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.d);return}
+ if(/^-K(2\d|1\d\d)$/.test(b)){bx([x,y-.01,z],[W_,H_*.6,d*.6],[.25,.25,.27]);bx([x,y+.02,zf-.01],[W_*.9,H_*.35,.03],[.95,.96,.97]);E.leds.push(N(SPH(),C.gn,{p:[x,y-.03,zf-.005],s:[.004,.004,.004],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.r);return}
  if(/^-U[12]/.test(b)){const u=bx([x,y,z],[W_,H_,d],c);(E.inv=E.inv||[]).push(u);const dp=bx([x,y+H_*.2,zf+.002],[W_*.45,H_*.08,.004],[.3,.85,.4],{em:1});(E.disp=E.disp||[]).push(dp);
   for(let k=0;k<4;k++)bx([x-W_*.15+k*W_*.1,y+H_*.08,zf+.003],[.016,.016,.006],[.5,.52,.55]);for(let k=0;k<8;k++)bx([x-W_*.35+k*W_*.1,y+H_*.44,zf-.03],[.012,.03,d*.8],[.6,.62,.64]);
-  for(let k=-1;k<=1;k++){stub(x+k*.03,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.03,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}for(let k=0;k<5;k++)stub(x-.06+k*.012,y-H_/2,y-H_/2-.06,zf-.01,wireC.d);continue}
- if(b==='-U3'){E.srv=bx([x,y,z],[W_,H_,d],c);E.sdisp=bx([x,y+H_*.3,zf+.002],[W_*.5,H_*.06,.004],[.3,.85,.4],{em:1});for(let k=0;k<3;k++)bx([x,y-H_*.1-k*.05,zf+.004],[W_*.7,.03,.008],[.3,.32,.35]);for(let k=-1;k<=1;k++){stub(x+k*.02,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.02,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}continue}
- if(/^-L/.test(b)){bx([x,y-H_*.4,z],[W_,H_*.2,d],[.4,.42,.45]);for(let k=-1;k<=1;k++)cy('y',[x+k*W_*.3,y+.01,z],Math.min(W_,d)*.17,H_*.6,[.72,.45,.2]);continue}
- if(b==='-R3'){bx([x,y,z],[W_,H_,d],[.75,.77,.8],{col2:[.55,.57,.6],st:[1,40,0,.5]});continue}
- if(b==='-E1'){E.dev[b]=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<6;k++)bx([x,y-H_*.35+k*H_*.14,zf+.002],[W_*.85,.008,.004],[.3,.32,.35]);continue}
+  for(let k=-1;k<=1;k++){stub(x+k*.03,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.03,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}for(let k=0;k<5;k++)stub(x-.06+k*.012,y-H_/2,y-H_/2-.06,zf-.01,wireC.d);return}
+ if(b==='-U3'){E.srv=bx([x,y,z],[W_,H_,d],c);E.sdisp=bx([x,y+H_*.3,zf+.002],[W_*.5,H_*.06,.004],[.3,.85,.4],{em:1});for(let k=0;k<3;k++)bx([x,y-H_*.1-k*.05,zf+.004],[W_*.7,.03,.008],[.3,.32,.35]);for(let k=-1;k<=1;k++){stub(x+k*.02,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.02,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}return}
+ if(/^-L/.test(b)){bx([x,y-H_*.4,z],[W_,H_*.2,d],[.4,.42,.45]);for(let k=-1;k<=1;k++)cy('y',[x+k*W_*.3,y+.01,z],Math.min(W_,d)*.17,H_*.6,[.72,.45,.2]);return}
+ if(b==='-R3'){bx([x,y,z],[W_,H_,d],[.75,.77,.8],{col2:[.55,.57,.6],st:[1,40,0,.5]});return}
+ if(b==='-E1'){E.dev[b]=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<6;k++)bx([x,y-H_*.35+k*H_*.14,zf+.002],[W_*.85,.008,.004],[.3,.32,.35]);return}
  bx([x,y,z],[W_,H_,d],c);
-}
+};
+for(const L_ of PANL.L){const i0=all.length;BD(...L_);MG.dev.push({s:L_[0],b:L_[1],nm:L_[2],ns:all.slice(i0).filter(n=>!n.w)})}
 E.th=[E.th[3]].concat(E.th.filter((_,i)=>i!==3));E.cont=[E.cont[3]].concat(E.cont.filter((_,i)=>i!==3));
 // kablo kanalı (tava) tavanda: saha kutularından panoya
 const TRAYZ=-1.45,TRAYY=2.55;
 bx([0,TRAYY,TRAYZ],[35.4,.03,.3],C.ss2,{col2:C.ss,st:[1,180,0,.5]});bx([0,TRAYY+.04,TRAYZ-.15],[35.4,.08,.01],C.ss2);bx([0,TRAYY+.04,TRAYZ+.15],[35.4,.08,.01],C.ss2);
 bx([17.62,TRAYY,-.8],[.3,.03,1.3],C.ss2);
 for(let x=-17;x<=17;x+=3)bx([x,TRAYY+.45,TRAYZ],[.03,.9,.03],C.ss2);
-for(let k=0;k<6;k++){const c=k<2?C.bk:k<5?[.15,.3,.7]:[.55,.35,.15];N(up(gRib([[ -17,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,-.15],[17.6+k*.02,2.13,-.15]],[[0,1,0],[0,1,0],[0,1,0],[1,0,0]],.008,.008)),c)}
+for(let k=0;k<6;k++){const c=k<2?C.bk:k<5?[.15,.3,.7]:[.55,.35,.15];MG.trayc.push(N(up(gRib([[ -17,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,TRAYZ-.1+k*.04],[17.6+k*.02,TRAYY+.03,-.15],[17.6+k*.02,2.13,-.15]],[[0,1,0],[0,1,0],[0,1,0],[1,0,0]],.008,.008)),c))}
 const CU=(b,dy,d,yaw,pitch)=>[PZ[b][0],PZ[b][1]+(dy||0),PZ[b][2]+.08,d,yaw,pitch];
 const LQ=[PZ['-Q0'][0],PZ['-Q0'][1]-.1,PZ['-Q0'][2]+.035];
 /* operatör panosu */
@@ -720,6 +722,35 @@ steps:[{n:'Uyarı: inverter soğutucusu sıcak',d:'Öğleden sonra −U1 ekranı
 {n:'Test ve bakım planı',d:'Kilit kaldırılır, hat çalıştırılır. 30 dk sonra pano içi 34 °C, uyarı kayboldu. Filtre kontrolü haftalık bakım listesine yazılır.',w:'',cam:CU('-U1',0,1.4,.2,.1),dur:8,rate:.35,state:'test'}],
 f(i,p){const e=E.dev['-E1'];touch(e);e.col=i<=4?[.55,.44,.28]:[.62,.66,.7];touch(E.disp[0]);if(i<=1)E.disp[0].col=Math.sin(t*5)>0?[.95,.7,.1]:[.4,.3,.05]},
 labels:[[()=>PZ['-E1'],'Fan + filtre −E1'],[()=>PZ['-B1T'],'Termostat −B1T'],[()=>rep.i<=1?[PZ['-U1'][0],PZ['-U1'][1]+.12,PZ['-U1'][2]]:null,'A05000 uyarısı']]},
+{id:'montaj',st:'pano',grp:'pano',name:'Pano montajı ve kablolama (adım adım)',time:'≈ 3–4 gün (2 kişi)',hl:()=>[],extra:i=>[['Aşama',i<=1?'Mekanik hazırlık':i<=8?'Cihaz montajı':i<=12?'Kablolama':i===13?'Enerjisiz testler':'Devreye alma']],
+steps:[{n:'Proje ve malzeme kontrolü',d:'Montajdan önce elektrik projesi okunur: yerleşim (sayfa 20), cihaz listesi (sayfa 17), kesitler (sayfa 24), klemens planı (sayfa 26). Gelen malzeme listeyle tek tek karşılaştırılır. Pano gövdesi şu an boş.',w:'Kod, akım değeri ve kart tipi listedekiyle aynı mı? Yanlış ayar aralığında gelen MKŞ en sık rastlanan hatadır.',cam:[18.1,1.1,0,3.4,.3,.12],dur:7,state:'mont'},
+{n:'Montaj plakası',d:'Galvanizli montaj plakası yerleşim planına göre işaretlenir, delinir, kılavuz çekilir; sonra gövdeye takılıp somunlarla sabitlenir.',w:'Plakayı panoda değil masada işle; talaş cihazlara girmesin. Plakayı gövdeye PE örgüsüyle bağla.',cam:[18.1,1.1,0,3.0,.45,.15],dur:7,state:'mont'},
+{n:'DIN rayları ve kablo kanalları',d:'35 mm DIN rayları ve delikli kablo kanalları ölçüsünde kesilir, çapakları alınır, plakaya vidalanır. Raylar yatay, kanallar rayların arasında ve kenarlarda.',w:'Ray ile kanal arasında 30–40 mm boşluk bırak: teller rahat bükülür, etiketler okunur.',cam:[18.1,1.2,-.1,2.6,.25,.15],dur:8,state:'mont'},
+{n:'+A1 güç cihazları',d:'−Q0 ana şalter, −F0 ana sigortalar, −F1…−F14 sigortalar, −G1/−G2 24 V güç kaynakları, −F21…−F25 24 V devre sigortaları ve pano termostatı raya takılır.',w:'Güç kaynaklarının üstünde ve altında havalandırma boşluğu bırak; ölçü üretici kılavuzunda yazar.',cam:CU('-F2',-.15,1.3,.2,.1),dur:9,state:'mont'},
+{n:'Motor koruma şalterleri ve kontaktörler',d:'Her direkt yolvermeli motor için bir MKŞ (−Q3…−Q10) ve altına kontaktörü (−K3…−K10) takılır. MKŞ, motor etiketindeki nominal akıma ayarlanır.',w:'Fazla yüksek ayarlanan MKŞ motoru korumaz; düşük ayar boşuna attırır.',cam:CU('-Q5',0,1.2,.2,.1),dur:8,state:'mont'},
+{n:'+A2 PLC, kartlar ve röleler',d:'−A1 CPU ve sağına −A2…−A6 kartları, −A10 switch, −K40…−K42 emniyet röleleri ve −K103…−K110 arayüz röleleri takılır.',w:'Kart sırası TIA Portal donanım konfigürasyonuyla aynı olmalı; kartlar arası konnektörler tam oturmalı.',cam:CU('-A3',-.15,1.2,.1,.1),dur:8,state:'mont'},
+{n:'+A3 sürücüler',d:'−U1 ve −U2 inverterleri, −U3 servo, hat şokları −L1/−L2 ve fren direnci −R3 doğrudan montaj plakasına vidalanır.',w:'Sürücü ile plaka arasında boyasız, geniş temas yüzeyi: EMC için şart. Fren direnci ısınır; hiçbir kablo ona değmesin.',cam:CU('-U1',-.1,1.4,-.25,.1),dur:8,state:'mont'},
+{n:'Klemensler, PE ve EMC baraları',d:'−X0 güç, −X1 dağıtım, −X2…−X4 sinyal klemensleri dizilir; ayırıcılar, uç kapakları ve köprüler takılır. Alt bölüme PE ve EMC baraları bağlanır.',w:'Klemens sırası klemens planındaki (sayfa 26) sırayla aynı olsun; sahadaki elektrikçi buna göre arar.',cam:[18.1,.75,-.1,2.1,.1,.15],dur:8,state:'mont'},
+{n:'Etiketleme',d:'Her cihaz proje koduyla etiketlenir (−Q0, −K3, −A1…), klemenslere numara şeridi takılır. Yakından bakınca etiketleri görüyorsun.',w:'Etiket projedeki kodla bire bir aynı olmalı. Arızada ilk bakılan şey budur.',cam:CU('-F3',0,1.0,.15,.1),dur:7,state:'mont'},
+{n:'Güç kablolaması (siyah)',d:'Güç devresi siyah iletkenle çekilir: −Q0 → −F0 → sigortalar → MKŞ → kontaktör → −X0 motor klemensleri. Her uca yüksük takılır, vidalar tork tornavidasıyla sıkılır.',w:'Kesit sayfa 24\'teki tablodan seçilir. Çok telli iletken yüksüksüz klemense bağlanmaz.',cam:CU('-Q5',.1,1.3,.3,.1),dur:9,state:'mont'},
+{n:'230 V kumanda (kırmızı) ve 24 V besleme (mavi)',d:'Kırmızı: 230 V AC kumanda devreleri, örneğin −F14\'ten kontaktör bobinlerine. Mavi: 24 V DC beslemeler, −G1/−G2 → −F21…−F25 → kartlar, röleler, valfler.',w:'Renk kuralı IEC 60204-1: siyah güç, kırmızı AC kumanda, mavi DC kumanda, sarı-yeşil PE, açık mavi nötr.',cam:CU('-G1',0,1.1,.2,.1),dur:9,state:'mont'},
+{n:'Sinyal kablolaması',d:'Koyu mavi sinyal telleri: −X2 klemensleri → giriş kartları; çıkış kartları → arayüz röleleri ve −X3. Her telin iki ucuna aynı tel numarası takılır.',w:'Analog ve ekranlı kablolar güç kablolarından ayrı kanalda gitsin; yoksa değerler zıplar.',cam:CU('-A3',-.2,1.0,.15,.12),dur:9,state:'mont'},
+{n:'Kanal kapakları ve saha kabloları',d:'Tel fazlalıkları kanalda düzenlenir, kapaklar kapatılır. Tavadan gelen saha kabloları panoya alttan/üstten rakorla girer; ekranlar EMC barasına bağlanır.',w:'Her saha kablosunun iki ucunda kablo numarası (−W11 gibi) olmalı; kablo listesi sayfa 27.',cam:[18.1,1.7,-.2,3.0,.35,.25],dur:8,state:'mont'},
+{n:'Enerjisiz testler',d:'Enerji vermeden önce: süreklilik (her tel projedeki uca mı gidiyor?), 500 V izolasyon testi faz–PE, PE sürekliliği, vidaların tork ve çekme kontrolü. Sonuçlar test protokolüne yazılır.',w:'İzolasyon testinde sürücüleri, PLC\'yi ve güç kaynaklarını ayır; 500 V elektroniği bozar.',cam:CU('-X0',.25,1.5,-.35,.12),dur:9,state:'stop',mm:[PZ['-X0'][0]+.12,PZ['-X0'][1]-.12,PZ['-X0'][2]+.04],mmLab:'İzolasyon: > 1 MΩ · Süreklilik: OK'},
+{n:'24 V devreye alma ve I/O testi',d:'Önce yalnız kontrol devresi açılır: 24 V ölçülür, PLC ve kart LED\'leri yanar. TIA\'dan program yüklenir; her sensör tetiklenip giriş biti izlenir, her çıkış tek tek denenir.',w:'Çıkış testinde motor ve valflerin bağlı tarafı mekanik olarak güvenli olmalı; sahada biri varsa haber ver.',cam:CU('-A1',0,.9,.1,.1),dur:9,state:'test'},
+{n:'400 V devreye alma ve dönüş yönü',d:'−Q0 kapatılır; faz sırası ve gerilimler ölçülür. Sürücüler parametrelenir, motorlar kısa çalıştırılıp dönüş yönü kontrol edilir. Acil stop ve kapak emniyetleri test edilir. Pano teslim.',w:'Ters dönen motorda iki fazın yeri değiştirilir: önce enerji kesilir ve LOTO uygulanır.',cam:[18.1,1.1,0,3.2,.3,.12],dur:10,rate:1,state:'run'}],
+f(i,p){const g=MGG(),U=(k,j,n)=>i<k?0:i>k?1:clamp((p-(j/Math.max(1,n))*.75)/.25,0,1);
+const sl=(ns,u,dz)=>{for(const n of ns){if(u<=0){hide(n);continue}if(u<1)off(n,[0,0,dz*(1-ease(u))])}};
+MG.plate.forEach((n,j)=>sl([n],U(1,j,3),.7));
+const rd=MG.rails.concat(MG.ducts);rd.forEach((n,j)=>sl([n],U(2,j,rd.length),.4));
+for(let k=3;k<=7;k++)g[k].forEach((d,j)=>sl(d.ns,U(k,j,g[k].length),.35));
+const gr=(arr,k)=>arr.forEach((n,j)=>{const u=U(k,j,arr.length);if(u<=0){hide(n);return}if(u<1){touch(n);const b=bases.get(n);n.s=[b.s[0],b.s[1]*u,b.s[2]];n.p=[b.p[0],n.y0+(n.y1-n.y0)*u/2,b.p[2]]}if(i===k){touch(n);n.em=.35}});
+gr(g.w.p,9);gr(g.w.rb,10);gr(g.w.d,11);
+MG.lids.forEach((n,j)=>sl([n],U(12,j,MG.lids.length),.15));
+MG.trayc.forEach((n,j)=>{const u=U(12,j,MG.trayc.length);if(u<=0)hide(n);else if(u<1){touch(n);n.a=u}});
+if(i<14||(i===14&&p<.25))E.leds.forEach(l=>{touch(l);l.em=0;l.col=[.16,.2,.16]});
+if(i<15){(E.disp||[]).concat(E.sdisp?[E.sdisp]:[]).forEach(d=>{touch(d);d.em=0;d.col=[.12,.16,.13]});E.pul.forEach(hide)}},
+labels:[[()=>rep.i===1?[PX0+1.2,2.0,-.3]:null,'Montaj plakası'],[()=>rep.i===2?[PX0+.4,PTOP-.06,-.25]:null,'DIN rayı · kablo kanalı'],[()=>rep.i===7?PZ['-X2']:null,'Klemens −X2'],[()=>rep.i===9?PZ['-Q0']:null,'Güç: siyah'],[()=>rep.i===10?PZ['-G1']:null,'24 V: mavi · 230 V: kırmızı'],[()=>rep.i===11?PZ['-A3']:null,'Sinyal: koyu mavi'],[()=>rep.i===14?PZ['-A1']:null,'PLC LED\'leri yandı']]},
 {id:'cember',st:'paket',grp:'paket',name:'Çember bandı sıkışması',time:'≈ 15 dk',hl:()=>[Pk.jam,Pk.cov],
 steps:[{n:'Alarm: bant sıkıştı',d:'Kutu kemerin altında bekliyor, çember atılmadı; makine "bant besleme hatası" veriyor.',w:'',cam:[14,.8,0,1.6,.4,.25],dur:6,state:'alarm',alarm:'ALARM: Çember bandı besleme hatası'},
 {n:'Durdur ve kilitle',d:'Çember makinesi kendi şalterinden kapatılır ve kilitlenir.',w:'Isıtıcı (kaynak) bıçağı sıcaktır; dokunma.',cam:[14,.55,.65,1.0,.3,.15],dur:6,state:'lock',lock:[14.15,.45,.79]},
@@ -731,7 +762,8 @@ f(i,p){if(i<=3)show(Pk.jam);if(i===2)off(Pk.cov,[0,0,.25*p]);if(i>=3&&i<=4)off(P
 labels:[[()=>Pk.jam.vis?[14,.66,Pk.jam.p[2]]:null,'Sıkışan bant'],[()=>[14.42,.6,.45],'Bant bobini'],[()=>rep.i>=2&&rep.i<=4?[14,.72,.56]:null,'Ön kapak']]}
 ];
 let cutOn=false;
-const STN={alarm:'Arıza',lock:'Kilitli (LOTO)',stop:'Durdu',test:'Deneme',run:'Çalışıyor'};
+const MGG=()=>{if(MG.g)return MG.g;const g={3:[],4:[],5:[],6:[],7:[]};for(const d of MG.dev){if(!d.ns.length)continue;const b=d.b,k=/^-X|^PE$/.test(b)?7:/^-Q\d|^-K([3-9]|10)$/.test(b)?4:d.s==='+A1'?3:d.s==='+A2'?5:6;g[k].push(d)}for(let k=3;k<=7;k++)g[k].sort((a,b)=>(b.ns[0].p[1]-a.ns[0].p[1])*4+(a.ns[0].p[0]-b.ns[0].p[0]));const w={p:[],rb:[],d:[]};for(const n of MG.w)(n.w==='p'?w.p:n.w==='d'?w.d:w.rb).push(n);for(const k in w)w[k].sort((a,b)=>a.p[0]-b.p[0]);g.w=w;return MG.g=g};
+const STN={mont:'Montaj',alarm:'Arıza',lock:'Kilitli (LOTO)',stop:'Durdu',test:'Deneme',run:'Çalışıyor'};
 function repApply(){const sc=rep.sc,st=sc.steps[rep.i],p=ease(clamp(rep.p,0,1));
 if(st.state==='alarm')sc.hl().forEach(hl);if(st.lock)show(LOTO,st.lock);
 if(st.wr){const w=typeof st.wr==='function'?st.wr():st.wr;show(WR,w.slice(0,3));const a=Math.sin(t*5)*.7;WR.r=w[3]==='x'?[a,0,0]:w[3]==='y'?[0,a,0]:[0,0,a]}
@@ -854,7 +886,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000)*spd;last=now;if(playin
 const k=1-Math.exp(-Math.min(.05,dt||.016)*2.6/Math.max(spd,.5));cam.t=add(cam.t,sc(sub(want.t,cam.t),k));cam.d+=(want.d-cam.d)*k;cam.yaw+=(want.yaw-cam.yaw)*k;cam.pitch+=(want.pitch-cam.pitch)*k;
 render();
 for(const [el,p,tx] of repLabs){const pp=p();const q=pp&&proj(pp);if(tx&&typeof tx==='function')el.textContent=tx();else if(el.textContent!==tx)el.textContent=tx;if(!q){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+6).toFixed(1)}px,${(q[1]-11).toFixed(1)}px)`}}
-for(const [el,p] of bmkEls){const q=proj(p);if(rep||!showL||cam.d>2.2||!q||q[0]<-30||q[0]>cv.clientWidth+30||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]-14).toFixed(1)}px,${(q[1]-9).toFixed(1)}px)`}}
+for(const [el,p] of bmkEls){const q=proj(p);if((rep&&!(rep.sc.id==='montaj'&&rep.i>=8&&rep.i<=12))||!showL||cam.d>2.2||!q||q[0]<-30||q[0]>cv.clientWidth+30||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]-14).toFixed(1)}px,${(q[1]-9).toFixed(1)}px)`}}
 for(const [el,p] of labEls){const q=proj(typeof p==='function'?p():p);if(rep||!showL||!q||q[0]<-50||q[0]>cv.clientWidth+50||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+6).toFixed(1)}px,${(q[1]-11).toFixed(1)}px)`}}
 for(const [el,p] of fltEls){const q=proj(p);if(!showF||!q){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]+16).toFixed(1)}px,${(q[1]-16).toFixed(1)}px)`}}
 requestAnimationFrame(loop)}
