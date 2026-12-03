@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elektrik panosu 3B montaj animasyonu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, technical and calm
+   IDEA a factory walk-through: the whole paper tube line built in 3D on a shop floor, camera led step by step
+   PICTURE a live WebGL model of the line, machines coloured as in the photos, labels and fault markers on the parts
+   COLOUR white or night ground, kraft band, turquoise, orange, signal blue, fault red
+   TYPE Barlow Condensed for titles and readouts, Barlow for text
+   LAYOUT kraft band, station tabs, 3D stage two-thirds with step notes beside; phone stacks stage then notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111518);--ink:light-dark(#15191c,#e9ecee);--muted:light-dark(#556068,#9ba6ae);--line:light-dark(#d8dde1,#2b3339);--panel:light-dark(#f3f5f7,#1a2025);--accent:light-dark(#1f63d8,#6aa1ff);--fault:light-dark(#cf2139,#ff6377);--kraft:#c28a52}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.top{background:var(--kraft);color:#1b130b;padding:20px max(4vw,16px) 16px}
+.top h1{font:700 clamp(32px,5vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+.top p{margin:6px 0 0;max-width:66ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px max(4vw,16px);border-bottom:1px solid var(--line)}
+.tabs button{flex:none}
+button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding:16px max(4vw,16px) 36px;max-width:1400px;margin:0 auto}
+@media(min-width:980px){.main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.ctrl span{color:var(--muted);font-size:14px}
+.stage{position:relative;height:clamp(380px,62vh,680px);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:light-dark(#eef2f5,#1b2228);touch-action:none}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab}
+.stage canvas:active{cursor:grabbing}
+#ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbk{position:absolute;left:0;top:0;white-space:nowrap;font:700 10.5px Barlow,sans-serif;color:#0b3a8c;background:rgba(255,255,255,.85);border:1px solid rgba(11,58,140,.35);border-radius:3px;padding:0 3px;pointer-events:auto;cursor:help}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;font:600 13px Barlow,sans-serif;color:#14181b;background:rgba(255,255,255,.92);border:1px solid rgba(0,0,0,.18);border-radius:6px;padding:2px 7px;transform-origin:0 0;pointer-events:auto;cursor:pointer}
+.lb::before{content:"";position:absolute;left:-5px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:#1f63d8;border:2px solid #fff}
+.fb{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#cf2139;color:#fff;font:700 13px/24px Barlow,sans-serif;text-align:center;border:2px solid #fff}
+.sctl{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.sctl button{min-height:40px;min-width:40px;padding:0 10px;background:rgba(255,255,255,.92);color:#14181b;border-color:rgba(0,0,0,.2)}
+.sctl button[aria-pressed=true]{background:#1f63d8;color:#fff}
+.hint{position:absolute;left:10px;bottom:10px;font-size:13px;color:#14181b;background:rgba(255,255,255,.85);border-radius:6px;padding:4px 8px;pointer-events:none}
+#nogl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--panel)}
+#nogl[hidden]{display:none}
+.reps{display:flex;flex-wrap:wrap;gap:8px}
+.reps button{min-height:40px;font-size:14px;text-align:left}
+#rb{position:absolute;left:10px;top:10px;right:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}
+#rb[hidden],#al[hidden]{display:none}
+#rb b{font:600 14px Barlow,sans-serif;color:#14181b;background:rgba(255,255,255,.92);border-radius:6px;padding:5px 9px}
+#rb button{pointer-events:auto;min-height:36px;margin-left:auto;background:#fff;color:#14181b}
+.chip{font:700 13px Barlow,sans-serif;border-radius:6px;padding:5px 9px;color:#fff;background:#555}
+.chip.mont{background:#7a4fd0}.chip.alarm{background:#cf2139}.chip.lock{background:#f2c230;color:#111;border:2px dashed #111}.chip.stop{background:#555}.chip.test{background:#1f63d8}.chip.run{background:#2a9d4a}
+#al{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:calc(100% - 20px);background:#cf2139;color:#fff;font:600 14px Barlow,sans-serif;padding:6px 12px;border-radius:6px;animation:blink 1.2s ease-in-out infinite;text-align:center}
+@keyframes blink{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){#al{animation:none}}
+@media(max-width:600px){.hint{display:none}.sctl button{min-height:36px;font-size:13px}}
+.read{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:12px}
+.read div{display:flex;flex-direction:column}
+.read b{font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read small{color:var(--muted);font-size:14px}
+aside h2{font:700 32px/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+aside h3,.phh{font:600 17px Barlow,sans-serif;margin:20px 0 6px}
+aside p{margin:0}
+aside ol,aside ul{margin:0;padding-left:22px}
+#steps{padding-left:24px}
+#steps li{padding:8px 10px;margin:0 0 6px -10px;border-radius:8px;border:1px solid transparent;cursor:pointer}
+#steps li b{font-weight:600}
+#steps li .dt{display:none;margin-top:6px;font-size:15px;line-height:1.5}
+#steps li .dt p{margin:6px 0 0}
+#steps li .dt em{font-style:normal;font-weight:600;color:var(--accent)}
+#steps li.on{background:color-mix(in srgb,var(--accent) 10%,transparent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+#steps li.on .dt{display:block}
+#steps li.on::marker{color:var(--accent);font-weight:700}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+#faults li::marker{color:var(--fault);font-weight:700}
+.note{color:var(--muted);font-size:14px;margin-top:18px}
+.photos{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.photos button{flex:none;scroll-snap-align:start;padding:0;width:170px;min-height:0;border-radius:10px;overflow:hidden;text-align:left;font:400 13px/1.3 Barlow,sans-serif}
+.photos img{display:block;width:170px;height:120px;object-fit:cover;background:#fff}
+.photos span{display:block;padding:6px 8px 8px}
+#lbx{position:fixed;inset:0;background:rgba(10,12,14,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;z-index:9}
+#lbx[hidden]{display:none}
+#lbx figure{margin:0;max-width:min(900px,100%);text-align:center}
+#lbx img{max-width:100%;max-height:72vh;border-radius:8px;background:#fff}
+#lbx figcaption{color:#fff;margin-top:8px}
+
+.top{background:linear-gradient(90deg,#f2c230,#e9a21c)}
+.sub{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:10px;align-items:center}
+#scrub{width:100%;margin:12px 0 0;accent-color:var(--accent);height:28px}
+.phs{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px;gap:6px}
+.bomw{margin-top:14px}.bomw h3{font:600 17px Barlow,sans-serif;margin:0 0 6px}
+#bom{width:100%;border-collapse:collapse;font-size:14px}#bom th{text-align:left;font-weight:600;padding:6px 10px 6px 0;white-space:nowrap;vertical-align:top;width:1%}#bom td{padding:6px 0;color:var(--muted)}#bom tr{border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header class="top">
+<h1>Elektrik panosu, üç boyutlu montaj</h1>
+<p>Boş gövdeden teslime kadar bir hat panosunun nasıl yapıldığını atölye ortamında, el ve aletlerle adım adım izle: plaka, raylar, kanallar, cihazlar, tek tek çekilen teller, testler ve devreye alma. Sahneyi sürükleyerek döndür, tekerlekle yakınlaş.</p>
+</header>
+<div class="main">
+<section>
+<div class="ctrl">
+<button id="play" aria-pressed="true">Duraklat</button>
+<span>Hız</span>
+<button class="spd" data-s="0.5" aria-pressed="false">0,5×</button>
+<button class="spd" data-s="1" aria-pressed="true">1×</button>
+<button class="spd" data-s="2" aria-pressed="false">2×</button>
+<button id="prev">Önceki adım</button>
+<button id="next">Sonraki adım</button>
+<button id="stop" aria-pressed="false">Her adımda dur</button>
+<button id="lab" aria-pressed="true">Cihaz kodları</button>
+</div>
+<div class="stage" id="stage">
+<canvas id="cv" aria-label="Elektrik panosunun üç boyutlu montaj animasyonu"></canvas>
+<div id="ov"></div>
+<div class="hint" id="hint">Sürükle: döndür · Tekerlek: yakınlaş · Çift tık: oraya odaklan · Shift+sürükle: kaydır</div>
+<div class="sctl"><button id="zin" aria-label="Yakınlaştır">+</button><button id="zout" aria-label="Uzaklaştır">−</button><button id="fol" aria-pressed="true">Kamera takip</button><button id="all">Tüm pano</button></div>
+<div id="nogl" hidden><p>Bu cihazda veya tarayıcıda 3B çizim (WebGL) kapalı. Başka bir tarayıcıda açmayı dene.</p></div>
+</div>
+<input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Zaman çubuğu">
+<div class="phs"><span>Hazırlık</span><span>Gövde içi mekanik</span><span>Cihaz montajı</span><span>Kablolama</span><span>Test ve devreye alma</span></div>
+<div class="read" id="read"></div>
+<div class="bomw"><h3>Bu adımın malzemeleri ve aletleri</h3><table id="bom"></table></div>
+</section>
+<aside>
+<h2 id="st"></h2>
+<h3>Adım adım montaj</h3>
+<ol id="steps"></ol>
+<p class="note">Bu animasyon montaj sırasını anlatım için sadeleştirir; gerçek panoda her işlem üretici talimatına, proje çizimine ve İSG kurallarına göre yapılır. Cihaz değerleri örnektir. Hızlar ve süreler gerçeğin çok altındadır.</p>
+</aside>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const frac=x=>x-Math.floor(x),PI=Math.PI,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
+const cv=$('cv');
+const gl=cv.getContext('webgl',{antialias:true});
+/* ---------- math ---------- */
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sc=(a,s)=>[a[0]*s,a[1]*s,a[2]*s];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const len=a=>Math.hypot(a[0],a[1],a[2]),nrm=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o};
+const mm3=(a,b)=>{const o=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[i*3+j]=a[i*3]*b[j]+a[i*3+1]*b[3+j]+a[i*3+2]*b[6+j];return o};
+const rot3=(rx,ry,rz)=>{const cx=Math.cos(rx),sx=Math.sin(rx),cy=Math.cos(ry),sy=Math.sin(ry),cz=Math.cos(rz),sz=Math.sin(rz);return mm3(mm3([cy,0,sy,0,1,0,-sy,0,cy],[1,0,0,0,cx,-sx,0,sx,cx]),[cz,-sz,0,sz,cz,0,0,0,1])};
+const local=n=>{const R=rot3(n.r[0],n.r[1],n.r[2]),o=new Float32Array(16);for(let c=0;c<3;c++)for(let r=0;r<3;r++)o[c*4+r]=R[r*3+c]*n.s[c];o[12]=n.p[0];o[13]=n.p[1];o[14]=n.p[2];o[15]=1;return o};
+const nmat=W=>{const a=[W[0],W[4],W[8],W[1],W[5],W[9],W[2],W[6],W[10]];const d=a[0]*(a[4]*a[8]-a[5]*a[7])-a[1]*(a[3]*a[8]-a[5]*a[6])+a[2]*(a[3]*a[7]-a[4]*a[6])||1e-9;
+return new Float32Array([(a[4]*a[8]-a[5]*a[7])/d,(a[2]*a[7]-a[1]*a[8])/d,(a[1]*a[5]-a[2]*a[4])/d,(a[5]*a[6]-a[3]*a[8])/d,(a[0]*a[8]-a[2]*a[6])/d,(a[2]*a[3]-a[0]*a[5])/d,(a[3]*a[7]-a[4]*a[6])/d,(a[1]*a[6]-a[0]*a[7])/d,(a[0]*a[4]-a[1]*a[3])/d])};
+const persp=(f,as,n,fa)=>{const t=1/Math.tan(f/2),o=new Float32Array(16);o[0]=t/as;o[5]=t;o[10]=(fa+n)/(n-fa);o[11]=-1;o[14]=2*fa*n/(n-fa);return o};
+const look=(e,c)=>{const z=nrm(sub(e,c)),x=nrm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1])};
+/* ---------- geometry ---------- */
+const mapAx=(v,ax)=>ax==='x'?[v[1],v[0],v[2]]:ax==='z'?[v[0],v[2],v[1]]:v;
+function gBox(){const P=[],N=[],U=[],I=[];const F=[[[1,0,0],[0,1,0],[0,0,1]],[[-1,0,0],[0,1,0],[0,0,-1]],[[0,1,0],[0,0,1],[1,0,0]],[[0,-1,0],[0,0,-1],[1,0,0]],[[0,0,1],[1,0,0],[0,1,0]],[[0,0,-1],[-1,0,0],[0,1,0]]];
+for(const [n,a,b] of F){const k=P.length/3;for(const [s,t] of [[-1,-1],[1,-1],[1,1],[-1,1]]){P.push(.5*(n[0]+a[0]*s+b[0]*t),.5*(n[1]+a[1]*s+b[1]*t),.5*(n[2]+a[2]*s+b[2]*t));N.push(...n);U.push(0)}I.push(k,k+1,k+2,k,k+2,k+3)}return{P,N,U,I}}
+function gCyl(r,h,seg,ax,a0,al,cap,r2){r2=r2??r;a0=a0||0;al=al||2*PI;const P=[],N=[],U=[],I=[];const sl=(r-r2)/h;
+for(let i=0;i<=seg;i++){const a=a0+al*i/seg,c=Math.cos(a),s=Math.sin(a),n=nrm([c,sl,s]);P.push(...mapAx([r*c,-h/2,r*s],ax),...mapAx([r2*c,h/2,r2*s],ax));N.push(...mapAx(n,ax),...mapAx(n,ax));U.push(i/seg,i/seg)}
+for(let i=0;i<seg;i++){const k=i*2;I.push(k,k+1,k+3,k,k+3,k+2)}
+if(cap){for(const [y,rr,ny] of [[-h/2,r,-1],[h/2,r2,1]]){const c0=P.length/3;P.push(...mapAx([0,y,0],ax));N.push(...mapAx([0,ny,0],ax));U.push(0);for(let i=0;i<=seg;i++){const a=a0+al*i/seg;P.push(...mapAx([rr*Math.cos(a),y,rr*Math.sin(a)],ax));N.push(...mapAx([0,ny,0],ax));U.push(0)}for(let i=0;i<seg;i++)I.push(c0,c0+1+i,c0+2+i)}}
+return{P,N,U,I}}
+function gPipe(ro,ri,l,seg){const P=[],N=[],U=[],I=[];const ring=(r,sgn)=>{const k=P.length/3;for(let i=0;i<=seg;i++){const a=2*PI*i/seg,c=Math.cos(a),s=Math.sin(a);P.push(-l/2,r*c,r*s,l/2,r*c,r*s);N.push(0,c*sgn,s*sgn,0,c*sgn,s*sgn);U.push(0,0)}for(let i=0;i<seg;i++){const q=k+i*2;I.push(q,q+1,q+3,q,q+3,q+2)}};ring(ro,1);ring(ri,-1);
+for(const x of [-l/2,l/2]){const k=P.length/3;for(let i=0;i<=seg;i++){const a=2*PI*i/seg,c=Math.cos(a),s=Math.sin(a);P.push(x,ro*c,ro*s,x,ri*c,ri*s);N.push(Math.sign(x),0,0,Math.sign(x),0,0);U.push(0,0)}for(let i=0;i<seg;i++){const q=k+i*2;I.push(q,q+1,q+3,q,q+3,q+2)}}return{P,N,U,I}}
+function gSph(r,s){const P=[],N=[],U=[],I=[];for(let i=0;i<=s;i++){const v=PI*i/s;for(let j=0;j<=s;j++){const u=2*PI*j/s,n=[Math.sin(v)*Math.cos(u),Math.cos(v),Math.sin(v)*Math.sin(u)];P.push(...sc(n,r));N.push(...n);U.push(0)}}for(let i=0;i<s;i++)for(let j=0;j<s;j++){const a=i*(s+1)+j,b=a+s+1;I.push(a,b,a+1,a+1,b,b+1)}return{P,N,U,I}}
+function gRib(Pts,Sd,w,th){const P=[],N=[],U=[],I=[];const n=Pts.length,fr=[];let L=0;
+for(let i=0;i<n;i++){const T=nrm(sub(Pts[Math.min(n-1,i+1)],Pts[Math.max(0,i-1)]));let s=Sd[i];s=nrm(sub(s,sc(T,dot(s,T))));const Nn=cross(T,s);if(i)L+=len(sub(Pts[i],Pts[i-1]));fr.push([Pts[i],s,Nn,L])}
+const faces=[[2,1,th/2,w/2],[2,1,-th/2,w/2],[1,2,w/2,th/2],[1,2,-w/2,th/2]];
+for(const [di,ei,off,hf] of faces){const k=P.length/3;for(const f of fr){const D=f[di],E=f[ei],nd=sc(D,Math.sign(off));for(const sg of [-1,1]){P.push(...add(add(f[0],sc(D,off)),sc(E,hf*sg)));N.push(...nd);U.push(f[3])}}for(let i=0;i<n-1;i++){const q=k+i*2;I.push(q,q+1,q+3,q,q+3,q+2)}}return{P,N,U,I}}
+const progs={};let prog,loc={};
+function up(g){if(!gl)return null;const b=d=>{const x=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,x);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);return x};const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(g.I),gl.STATIC_DRAW);return{p:b(g.P),n:b(g.N),u:b(g.U),i:ib,c:g.I.length}}
+const cache={};const G=(k,fn)=>cache[k]||(cache[k]=up(fn()));
+const BOX=()=>G('box',gBox);
+const CYL=(ax,seg=28)=>G('cyl'+ax+seg,()=>gCyl(1,1,seg,ax,0,0,true));
+const PIPE=()=>G('pipe',()=>gPipe(1,.75,1,32));
+const SPH=()=>G('sph',()=>gSph(1,14));
+/* ---------- scene graph ---------- */
+const roots=[],all=[];
+function N(geo,col,o){o=o||{};const n={geo,col,col2:o.col2||col,st:o.st||[0,0,0,0],a:o.a??1,em:o.em||0,p:o.p||[0,0,0],r:o.r||[0,0,0],s:o.s||[1,1,1],vis:o.vis??true,kids:[]};if(o.par)o.par.kids.push(n);else roots.push(n);all.push(n);return n}
+const grp=(p,par)=>N(null,null,{p,par});
+const C={kr:[.76,.54,.32],kr2:[.55,.36,.18],tq:[.16,.55,.57],tq2:[.11,.42,.44],cr:[.92,.89,.81],cr2:[.7,.66,.54],ss:[.8,.82,.85],ss2:[.45,.48,.52],bl:[.18,.42,.72],bl2:[.12,.3,.54],or:[.92,.45,.15],or2:[.7,.32,.1],gr:[.87,.89,.91],gr2:[.6,.64,.67],dk:[.2,.21,.23],bk:[.07,.07,.08],rd:[.85,.14,.17],gn:[.17,.66,.29],yl:[.96,.77,.17],wh:[.97,.97,.98],box:[.73,.55,.34],gl:[.62,.75,.86],fl:[.9,.91,.92],fl2:[.84,.86,.88]};
+const bx=(p,s,col,o)=>N(BOX(),col,Object.assign({p,s},o||{}));
+const cy=(ax,p,r,l,col,o)=>N(CYL(ax),col,Object.assign({p,s:ax==='x'?[l,r,r]:ax==='z'?[r,r,l]:[r,l,r]},o||{}));
+const leg=(x,z,h,col)=>{bx([x,h/2,z],[.07,h,.07],col);bx([x,.015,z],[.16,.03,.16],C.dk)};
+const bolt=(p,ax)=>cy(ax||'x',p,.022,.03,C.bk);
+
+const E={leds:[],mcb:[],cont:[],th:[],bmk:[],dev:{}};
+const PX0=16.9,PTOP=2.1,PZP=-.32,SEC={'+A1':0,'+A2':1,'+A3':2};
+let HEROW=null,HQ=null;const FLD=[],MW={};
+function sm(P,rad){const Q=[P[0]];for(const p of P.slice(1))if(len(sub(p,Q[Q.length-1]))>1e-5)Q.push(p);P=Q;const o=[P[0]];for(let i=1;i<P.length-1;i++){const a=P[i-1],v=P[i],b=P[i+1],da=sub(a,v),db=sub(b,v),la=len(da),lb=len(db);const d1=Math.min(rad,la*.45),d2=Math.min(rad,lb*.45),p1=add(v,sc(da,d1/la)),p2=add(v,sc(db,d2/lb));for(let k=0;k<=4;k++){const t=k/4,u=1-t;o.push([u*u*p1[0]+2*u*t*v[0]+t*t*p2[0],u*u*p1[1]+2*u*t*v[1]+t*t*p2[1],u*u*p1[2]+2*u*t*v[2]+t*t*p2[2]])}}o.push(P[P.length-1]);return o}
+function cum(P){const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+len(sub(P[i],P[i-1])));return L}
+function ins(P,marks){let L=cum(P);const tot=L[L.length-1];for(const m of marks){if(m<=1e-4||m>=tot-1e-4)continue;L=cum(P);let k=1;while(k<L.length&&L[k]<m)k++;if(Math.abs(L[k]-m)<1e-4||Math.abs(L[k-1]-m)<1e-4)continue;const t=(m-L[k-1])/(L[k]-L[k-1]);P=P.slice(0,k).concat([add(P[k-1],sc(sub(P[k],P[k-1]),t))],P.slice(k))}return P}
+function gTube(P,r,rf,n){n=n||6;const G={P:[],N:[],U:[],I:[]},m=P.length,T=[],L=cum(P);for(let i=0;i<m;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(m-1,i+1)];T.push(nrm(sub(b,a)))}
+ let s=nrm(cross(T[0],Math.abs(T[0][1])>.9?[1,0,0]:[0,1,0])),q=cross(T[0],s);
+ for(let i=0;i<m;i++){if(i){s=nrm(sub(s,sc(T[i],dot(s,T[i]))));q=cross(T[i],s)}const rr=r*(rf?rf(L[i],L[m-1]):1);
+  for(let j=0;j<n;j++){const a=2*PI*j/n,nv=add(sc(s,Math.cos(a)),sc(q,Math.sin(a)));G.P.push(...add(P[i],sc(nv,rr)));G.N.push(...nv);G.U.push(L[i])}}
+ for(let i=0;i<m-1;i++)for(let j=0;j<n;j++){const a=i*n+j,b=i*n+(j+1)%n;G.I.push(a,b,b+n,a,b+n,a+n)}
+ return{G,L:L[m-1]}}
+
+/* ===== ATÖLYE ===== */
+const WALL=[.88,.89,.88],STG=[.58,.6,.63],DKG=[.2,.21,.23],FRM=[.8,.82,.84],YEL=[.96,.77,.17];
+const floor=bx([20,-.02,3],[26,.04,14],[.6,.62,.64],{col2:[.55,.57,.59],st:[4,1,0,.5]});
+bx([20,1.9,-.45],[26,3.8,.04],WALL);bx([20,.14,-.42],[26,.28,.02],[.3,.34,.4]);bx([20,1.25,-.425],[26,.06,.01],[.12,.3,.6]);
+bx([20,2.75,-.2],[26,.05,.4],STG,{col2:DKG,st:[7,70,0,.7]});
+for(const x of [14,18.1,22.2])bx([x,3.5,.9],[1.4,.05,.2],[1,1,1],{em:1});
+for(const [x,z,w,d] of [[18.1,.97,3.4,.07],[16.38,.3,.07,1.3],[19.82,.3,.07,1.3]])bx([x,.003,z],[w,.006,d],YEL);
+bx([18.1,.002,.55],[2.5,.004,.22],[.1,.1,.11]);
+for(let k=0;k<12;k++)bx([16.95+k*.2,.004,.55],[.01,.003,.22],[.3,.3,.32]);
+/* palet ve kolilar */
+{const x=14.5,z=1.25;bx([x,.12,z],[1.2,.03,.8],[.72,.56,.35]);for(const dx of [-.5,0,.5])bx([x+dx,.05,z],[.12,.1,.8],[.65,.5,.3]);
+ for(const [dx,dz,w,h,d] of [[-.3,-.15,.5,.34,.4],[.28,-.15,.5,.34,.4],[-.3,.2,.5,.3,.36],[.28,.2,.5,.3,.36],[0,0,.46,.28,.34]]){const y=.14+(dx===0&&dz===0?.34+.14:h/2);
+  const yy=dx===0&&dz===0?.14+.34+.28/2:.14+h/2;bx([x+dx,yy,z+dz],[w,h,d],C.kr);bx([x+dx,yy+h/2+.001,z+dz],[w*.12,.002,d],[.85,.8,.65]);bx([x+dx,yy+.02,z+dz+d/2+.001],[.18,.1,.002],[.97,.97,.95])}}
+/* iş tezgâhı */
+{const x=12.6,z=.0;bx([x,.92,z],[1.9,.06,.7],[.55,.4,.25]);bx([x,.15,z],[1.8,.06,.62],[.3,.33,.38]);for(const dx of [-.85,.85])for(const dz of [-.28,.28])bx([x+dx,.46,z+dz],[.05,.92,.05],[.3,.33,.38]);
+ bx([x-.7,1.0,z+.1],[.12,.1,.1],DKG);bx([x+.2,.97,z],[.4,.04,.25],[.2,.5,.3]);bx([x+.6,.97,z+.05],[.18,.04,.12],[.95,.95,.97]);
+ for(let k=0;k<4;k++)cy('x',[x-.2+k*.12,.99,z-.18],.012,.4,[.75,.12,.12]);
+ /* sökülmüş orta kapı bu noktada durur (aşağıda) */}
+/* alet arabası */
+{const x=21.9,z=1.0;bx([x,.45,z],[.7,.9,.45],[.8,.12,.12]);for(let k=0;k<4;k++){bx([x,.15+k*.2,z+.226],[.62,.16,.004],[.65,.1,.1]);bx([x,.18+k*.2,z+.232],[.3,.02,.012],DKG)}
+ bx([x,.93,z],[.72,.03,.47],DKG);for(const dx of [-.28,.28])for(const dz of [-.18,.18]){cy('x',[x+dx,.06,z+dz],.06,.03,[.1,.1,.1])}
+ cy('x',[x-.15,.96,z],.012,.3,[.95,.55,.1]);bx([x+.1,.955,z+.05],[.2,.02,.1],[.1,.55,.25]);bx([x+.22,.96,z-.08],[.12,.03,.06],[.9,.8,.1])}
+/* kablo makaraları */
+for(const [x,z,c] of [[22.9,.1,[.12,.12,.13]],[22.9,.65,[.12,.3,.8]],[23.7,.3,[.75,.15,.15]]]){cy('z',[x,.3,z],.3,.04,[.6,.45,.28]);cy('z',[x,.3,z+.2],.3,.04,[.6,.45,.28]);cy('z',[x,.3,z+.1],.24,.17,c);cy('z',[x,.3,z+.1],.05,.2,[.4,.3,.2])}
+/* ===== MONTAJ PLAKASINA ÖZEL: gövde ===== */
+const GL1=[.12,.12,.13];
+function ENCL(){const cx=PX0+1.2;
+ bx([cx,.05,-.16],[2.46,.1,.46],[.17,.18,.2]);for(let k=0;k<8;k++)bx([PX0+.15+k*.3,.05,.075],[.16,.03,.004],[.06,.06,.07]);
+ for(const x of [PX0,PX0+.8,PX0+1.6,PX0+2.4]){bx([x,1.1,.03],[.035,2.0,.035],FRM);bx([x,1.1,-.34],[.035,2.0,.035],FRM)}
+ bx([cx,2.09,.03],[2.43,.05,.035],FRM);bx([cx,.115,.03],[2.43,.04,.035],FRM);
+ bx([cx,2.14,-.16],[2.46,.04,.46],[.76,.78,.8]);for(const x of [PX0+.12,PX0+2.28]){cy('y',[x,2.19,-.16],.028,.03,STG);cy('y',[x,2.19,-.16],.014,.032,[.1,.1,.1])}
+ bx([PX0-.005,1.1,-.16],[.02,2.0,.44],FRM);bx([PX0+2.405,1.1,-.16],[.02,2.0,.44],FRM);
+ for(let i=0;i<3;i++){const x=PX0+i*.8+.4;bx([x,1.1,-.36],[.8,2.0,.04],[.84,.86,.87]);MG.plate.push(bx([x,1.1,-.335],[.76,1.96,.01],[.93,.8,.35]))}
+ for(const [x,y,w,h] of [[cx,2.075,2.4,.012],[cx,.135,2.4,.012],[PX0+.02,1.1,.012,1.94],[PX0+2.38,1.1,.012,1.94],[PX0+.8,1.1,.012,1.94],[PX0+1.6,1.1,.012,1.94]])bx([x,y,.047],[w,h,.01],GL1);
+ bx([cx,.12,-.16],[2.38,.008,.4],STG);
+ bx([PX0+.05,.3,-.31],[.02,.02,.02],[.8,.7,.2]);cy('z',[PX0+.07,.22,-.3],.01,.03,[.85,.7,.2])}
+const mkDoor=(hl,sec)=>{const hx=PX0+(hl?sec:sec+1)*.8,g=grp([hx,1.1,.065]),k=hl?1:-1;g.hl=hl;g.sec=sec;
+ bx([k*.4,0,0],[.79,1.98,.02],[.82,.84,.85],{par:g});bx([k*.4,0,-.016],[.72,1.9,.012],[.7,.72,.74],{par:g});
+ for(const y of [.82,0,-.82])cy('y',[0,y,0],.014,.08,DKG,{par:g});
+ for(const [x,y,w,h] of [[k*.4,.95,.74,.012],[k*.4,-.95,.74,.012],[k*.04,0,.012,1.9],[k*.76,0,.012,1.9]])bx([x,y,-.012],[w,h,.006],GL1,{par:g});
+ bx([k*.4,-.1,-.026],[.3,.2,.004],[.95,.95,.9],{par:g});return g};
+const D1=mkDoor(true,0),D2=mkDoor(true,1),D3=mkDoor(false,2);
+/* kapı üstü cihazlar */
+const DD0=all.length;
+{bx([.098,.83,.0145],[.1,.1,.005],YEL,{par:D1});E.lev=bx([.098,.83,.028],[.085,.028,.022],C.rd,{par:D1});cy('z',[.098,.83,.019],.016,.012,DKG,{par:D1});
+ bx([.4,.93,.0125],[.34,.05,.002],[.97,.97,.97],{par:D1});bx([.4,.93,.0135],[.3,.012,.001],[.12,.3,.6],{par:D1});
+ for(let k=0;k<6;k++)bx([.4,-.78+k*.03,.0125],[.34,.012,.003],DKG,{par:D1});
+ bx([-.4+.8,.55,.0125],[.56,.4,.004],[.62,.78,.88],{par:D2,a:.28});
+ const hm=bx([-.4,.6,.0145],[.2,.14,.005],[.08,.08,.09],{par:D3});E.hmi=bx([-.4,.6,.0175],[.17,.1,.002],[.05,.1,.2],{par:D3});E.hmi0=[.05,.1,.2];
+ bx([-.62,.78,.013],[.1,.1,.004],YEL,{par:D3});cy('z',[-.62,.78,.02],.032,.012,YEL,{par:D3});cy('z',[-.62,.78,.034],.026,.022,C.rd,{par:D3});
+ E.lamp=[];for(const [x,c] of [[-.5,[.1,.85,.3]],[-.4,[.95,.7,.1]],[-.3,[.9,.15,.15]]]){cy('z',[x,.82,.016],.02,.012,DKG,{par:D3});E.lamp.push(cy('z',[x,.82,.025],.015,.012,c,{par:D3}))}
+ for(const [x,c] of [[-.2,[.2,.4,.9]],[-.14,[.15,.15,.16]]]){cy('z',[x,.82,.016],.02,.012,DKG,{par:D3});cy('z',[x,.82,.025],.015,.012,c,{par:D3})}
+ cy('z',[-.3,.74,.02],.022,.02,DKG,{par:D3});bx([-.3,.74,.032],[.006,.03,.004],C.wh,{par:D3});
+ bx([-.4,.93,.0125],[.34,.05,.002],[.97,.97,.97],{par:D3})}
+const DOORDEV=all.slice(DD0);E.lamp.forEach(l=>l.c0=l.col.slice());
+/* sökülmüş orta kapı: tezgâh yanında duvara dayalı */
+D2.park=[15.15,1.12,-.33];D2.parkR=[-.07,0,0];
+/* ===== ELLER ve ALETLER (uç noktası = HG orijini, sap +z) ===== */
+const HG=grp([0,0,0]),TL={};HG.vis=false;
+const mkT=n=>{const g=grp([0,0,0],HG);g.vis=false;TL[n]=g;return g};
+const GLV=grp([0,0,.2],HG);
+{const o=[.95,.5,.1],g=[.14,.2,.34];bx([0,0,0],[.055,.045,.08],o,{par:GLV});for(let k=-1.5;k<=1.5;k++)bx([k*.0125,-.027,0],[.011,.014,.075],[.88,.46,.08],{par:GLV});bx([.034,-.004,-.03],[.016,.016,.05],[.88,.46,.08],{par:GLV});
+ bx([0,.018,.075],[.06,.05,.07],g,{par:GLV});bx([0,.05,.24],[.065,.065,.34],g,{par:GLV,r:[-.28,0,0]});bx([0,.05,.2],[.067,.067,.014],[.9,.9,.2],{par:GLV,r:[-.28,0,0]})}
+const drv=(n,c,tq)=>{const t=mkT(n);cy('z',[0,0,.075],.0032,.15,[.78,.8,.83],{par:t});bx([0,0,.0005],[.0075,.0012,.007],[.2,.2,.22],{par:t});const h=cy('z',[0,0,.2],.017,.11,c,{par:t,col2:[.14,.14,.15],st:[5,10,0,.5]});t.han=h;cy('z',[0,0,.265],.012,.025,[.15,.15,.16],{par:t});if(tq){cy('z',[0,0,.15],.0185,.022,C.rd,{par:t})}return t};
+drv('drv',[.95,.35,.1]);drv('tq',[.15,.25,.65],1);
+{const t=mkT('drill');t.han=cy('z',[0,0,.04],.003,.08,[.8,.8,.82],{par:t,col2:[.4,.4,.42],st:[5,6,0,.5]});cy('z',[0,0,.095],.011,.03,STG,{par:t});bx([0,.02,.17],[.055,.075,.13],[.08,.52,.25],{par:t});bx([0,-.045,.2],[.042,.11,.045],DKG,{par:t});bx([0,-.105,.2],[.052,.04,.085],[.12,.12,.13],{par:t});bx([0,.04,.1],[.03,.018,.03],DKG,{par:t})}
+{const t=mkT('crimp');bx([0,0,.035],[.034,.032,.07],STG,{par:t});bx([0,-.004,.0],[.02,.01,.006],[.3,.3,.32],{par:t});bx([.016,-.03,.14],[.018,.018,.16],[.85,.15,.15],{par:t,r:[0,.2,0]});bx([-.016,-.03,.14],[.018,.018,.16],[.85,.15,.15],{par:t,r:[0,-.2,0]});t.han=t.kids[2]}
+{const t=mkT('strip');bx([0,0,.04],[.03,.03,.08],[.9,.8,.1],{par:t});bx([0,0,.0],[.012,.008,.01],STG,{par:t});bx([.014,-.025,.15],[.016,.016,.16],[.15,.15,.16],{par:t,r:[0,.15,0]});bx([-.014,-.025,.15],[.016,.016,.16],[.15,.15,.16],{par:t,r:[0,-.15,0]})}
+{const t=mkT('probe');cy('z',[0,0,.06],.0022,.12,[.85,.85,.88],{par:t});cy('z',[0,0,.15],.012,.1,C.rd,{par:t});bx([-.07,.0,.22],[.14,.006,.006],C.rd,{par:t})}
+{const t=mkT('hand')}
+const MMB=grp([-.17,-.07,.12],HG);bx([0,0,0],[.075,.13,.032],[.9,.75,.1],{par:MMB});bx([0,.035,.017],[.055,.035,.002],[.45,.6,.4],{par:MMB});cy('z',[0,-.02,.02],.02,.006,DKG,{par:MMB});MMB.vis=false;
+/* su terazisi */
+const LEVEL=bx([PX0+1.2,2.205,-.16],[1.0,.03,.05],[.9,.75,.1]);bx([PX0+1.2,2.222,-.135],[.06,.006,.012],[.7,.9,.7],{});LEVEL.sub=all[all.length-1];
+
+/* ===== HAT PANOSU (elektrik projesi sayfa 16 ile birebir; x 16.9..19.3) ===== */
+const cab=(pts,col)=>N(up(gRib(pts,pts.map(()=>[0,0,1]),.012,.008)),col);
+const PANL={"L": [["+A1", "-Q0", "Ana şalter 80 A", 40, 90, 110, 160, "#f2c230"], ["+A1", "-F0", "Ana sigortalar", 170, 110, 120, 110, "#eceff1"], ["+A1", "-F1", "C20 sarma inv.", 310, 110, 54, 90, "#eceff1"], ["+A1", "-F2", "C16 dilme inv.", 370, 110, 54, 90, "#eceff1"], ["+A1", "-F3", "C10 servo", 430, 110, 54, 90, "#eceff1"], ["+A1", "-F10", "1P C6 kontrol", 490, 110, 18, 90, "#eceff1"], ["+A1", "-F11", "1P C10 fan/ışık", 512, 110, 18, 90, "#eceff1"], ["+A1", "-F12", "1P C10 brülör", 534, 110, 18, 90, "#eceff1"], ["+A1", "-F13", "1P C16 çember", 556, 110, 18, 90, "#eceff1"], ["+A1", "-F14", "1P C4 kontaktör bob.", 578, 110, 18, 90, "#eceff1"], ["+A1", "-G1", "24 V 10 A (kontrol)", 604, 100, 78, 125, "#9aa3ab"], ["+A1", "-G2", "24 V 20 A (çıkış)", 688, 100, 78, 125, "#9aa3ab"], ["+A1", "-Q3", "MKŞ dilme bıçak", 40, 380, 45, 90, "#6c7a86"], ["+A1", "-Q5", "MKŞ recutter mil", 95, 380, 45, 90, "#6c7a86"], ["+A1", "-Q6", "MKŞ kurutma fanı", 150, 380, 45, 90, "#6c7a86"], ["+A1", "-Q7", "MKŞ tutkal pompası", 205, 380, 45, 90, "#6c7a86"], ["+A1", "-Q8", "MKŞ toz emme", 260, 380, 45, 90, "#6c7a86"], ["+A1", "-Q9", "MKŞ kurutma konv.", 315, 380, 45, 90, "#6c7a86"], ["+A1", "-Q10", "MKŞ paket konv.", 370, 380, 45, 90, "#6c7a86"], ["+A1", "-F21", "24 V PLC", 450, 380, 18, 90, "#eceff1"], ["+A1", "-F22", "24 V sensör", 472, 380, 18, 90, "#eceff1"], ["+A1", "-F23", "24 V valf/lamba", 494, 380, 18, 90, "#eceff1"], ["+A1", "-F24", "24 V HMI/switch", 516, 380, 18, 90, "#eceff1"], ["+A1", "-F25", "24 V recutter", 538, 380, 18, 90, "#eceff1"], ["+A1", "-B1T", "Termostat", 600, 380, 50, 70, "#eceff1"], ["+A1", "-E1", "Pano fanı + filtre", 670, 360, 110, 110, "#8c959d"], ["+A1", "-K3", "Kontaktör dilme bıçak", 40, 650, 45, 80, "#d5d9dd"], ["+A1", "-K5", "Kontaktör recutter mil", 95, 650, 45, 80, "#d5d9dd"], ["+A1", "-K6", "Kontaktör kurutma fanı", 150, 650, 45, 80, "#d5d9dd"], ["+A1", "-K7", "Kontaktör tutkal pompası", 205, 650, 45, 80, "#d5d9dd"], ["+A1", "-K8", "Kontaktör toz emme", 260, 650, 45, 80, "#d5d9dd"], ["+A1", "-K9", "Kontaktör kurutma konv.", 315, 650, 45, 80, "#d5d9dd"], ["+A1", "-K10", "Kontaktör paket konv.", 370, 650, 45, 80, "#d5d9dd"], ["+A1", "-X1", "24 V dağıtım klemensleri", 450, 660, 300, 60, "#9aa3ab"], ["+A1", "-X0", "Motor güç klemensleri", 40, 1500, 560, 70, "#9aa3ab"], ["+A1", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"], ["+A2", "-A1", "CPU 1214C", 40, 110, 110, 100, "#3b4a57"], ["+A2", "-A2", "SM1221 DI16", 152, 110, 45, 100, "#3b4a57"], ["+A2", "-A3", "SM1221 DI16", 199, 110, 45, 100, "#3b4a57"], ["+A2", "-A4", "SM1222 DQ16", 246, 110, 45, 100, "#3b4a57"], ["+A2", "-A5", "SM1231 RTD", 293, 110, 45, 100, "#3b4a57"], ["+A2", "-A6", "SM1232 AQ2", 340, 110, 45, 100, "#3b4a57"], ["+A2", "-A10", "Profinet switch", 430, 110, 70, 100, "#2b3138"], ["+A2", "-K40", "Acil stop rölesi", 540, 110, 45, 100, "#f2c230"], ["+A2", "-K41", "Koruyucu rölesi (kesme)", 595, 110, 45, 100, "#f2c230"], ["+A2", "-K42", "Kapak rölesi (recutter)", 650, 110, 45, 100, "#f2c230"], ["+A2", "-K103", "Röle → −K3", 40, 380, 16, 80, "#c9ced3"], ["+A2", "-K105", "Röle → −K5", 60, 380, 16, 80, "#c9ced3"], ["+A2", "-K106", "Röle → −K6", 80, 380, 16, 80, "#c9ced3"], ["+A2", "-K107", "Röle → −K7", 100, 380, 16, 80, "#c9ced3"], ["+A2", "-K108", "Röle → −K8", 120, 380, 16, 80, "#c9ced3"], ["+A2", "-K109", "Röle → −K9", 140, 380, 16, 80, "#c9ced3"], ["+A2", "-K110", "Röle → −K10", 160, 380, 16, 80, "#c9ced3"], ["+A2", "-K28", "Röle brülör izin", 180, 380, 16, 80, "#c9ced3"], ["+A2", "-K29", "Röle çember başlat", 200, 380, 16, 80, "#c9ced3"], ["+A2", "-X2", "DI klemensleri (34)", 240, 390, 480, 60, "#9aa3ab"], ["+A2", "-X3", "DQ klemensleri (22)", 40, 660, 420, 60, "#9aa3ab"], ["+A2", "-X4", "Analog klemensleri (ekranlı)", 480, 660, 280, 60, "#9aa3ab"], ["+A2", "-XE", "Ekran (EMC) barası", 40, 1500, 720, 30, "#c79a5a"], ["+A2", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"], ["+A3", "-U1", "İnverter sarma 7,5 kW", 40, 110, 200, 380, "#2b3138"], ["+A3", "-U2", "İnverter dilme 5,5 kW", 270, 110, 180, 360, "#2b3138"], ["+A3", "-U3", "Servo sürücü 1,5 kW", 480, 110, 110, 330, "#1a1d21"], ["+A3", "-L1", "Hat şoku (-U1)", 40, 640, 130, 110, "#8a6d3b"], ["+A3", "-L2", "Hat şoku (-U2)", 270, 640, 120, 100, "#8a6d3b"], ["+A3", "-R3", "Fren direnci (-U3)", 480, 640, 230, 60, "#6c5a4c"], ["+A3", "-XE", "Ekran (EMC) barası", 40, 1500, 720, 30, "#c79a5a"], ["+A3", "PE", "PE barası", 40, 1720, 720, 30, "#2a9d4a"]], "D": [["+A1", 0, 20, 800, 60], ["+A1", 0, 290, 800, 60], ["+A1", 0, 560, 800, 60], ["+A1", 0, 830, 800, 60], ["+A1", 0, 1410, 800, 60], ["+A1", 0, 20, 30, 1720], ["+A1", 770, 20, 30, 1720], ["+A2", 0, 20, 800, 60], ["+A2", 0, 290, 800, 60], ["+A2", 0, 560, 800, 60], ["+A2", 0, 830, 800, 60], ["+A2", 0, 1410, 800, 60], ["+A2", 0, 20, 30, 1720], ["+A2", 770, 20, 30, 1720], ["+A3", 0, 20, 800, 60], ["+A3", 0, 290, 800, 60], ["+A3", 0, 560, 800, 60], ["+A3", 0, 830, 800, 60], ["+A3", 0, 1410, 800, 60], ["+A3", 0, 20, 30, 1720], ["+A3", 770, 20, 30, 1720]], "R": [["+A1", 160], ["+A1", 420], ["+A1", 690], ["+A2", 160], ["+A2", 420], ["+A2", 690], ["+A3", 160], ["+A3", 420], ["+A3", 690]]};
+
+
+const hx=h=>[parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255];
+const PDEP=b=>/^-U[12]/.test(b)?.2:b==='-U3'?.18:/^-L/.test(b)?.14:b==='-R3'?.08:b==='-Q0'?.1:/^-G/.test(b)?.11:/^-A\d/.test(b)?.08:/^-K(4|2)/.test(b)?.09:/^-K/.test(b)?.1:/^-Q/.test(b)?.09:/^-F/.test(b)?.07:/^-X/.test(b)?.05:b==='-E1'?.04:b==='PE'||b==='-XE'?.02:.06;
+const PZ={};
+const MG={plate:[],rails:[],ducts:[],lids:[],dev:[],w:[],trayc:[]};
+ENCL();
+// kanallar ve raylar
+for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000;MG.lids.push(bx([x,y,PZP+.061],[w/1000*.96,h/1000*.9,.002],[.84,.86,.88]))}
+for(const [s,y] of PANL.R){MG.rails.push(bx([PX0+SEC[s]*.8+.4,PTOP-y/1000,PZP+.006],[.74,.035,.012],C.ss))}
+// cihazlar
+const wireC={p:[.08,.08,.09],d:[.12,.2,.55],r:[.75,.12,.12],b:[.15,.3,.75]};
+const stub=()=>null;
+const BD=(s,b,nm,dx,dy,w,h,col)=>{
+ const W_=w/1000,H_=h/1000,d=PDEP(b),x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000,z=PZP+d/2,c=hx(col),zf=PZP+d;
+ PZ[s+b]=[x,y,zf];if(!PZ[b])PZ[b]=[x,y,zf];E.bmk.push([s,b,nm,[x,y+H_/2+.025,zf]]);
+ if(b==='-Q0'){E.ms=bx([x,y,z],[W_,H_,d],c);E.msh=bx([x,y,zf+.02],[.11,.026,.03],C.rd,{r:[0,0,0]});bx([x,y,zf+.005],[.06,.06,.01],C.yl);return}
+ if(b==='-F0'){for(let k=0;k<3;k++){bx([x-W_/3+k*W_/3,y,z],[W_/3-.008,H_,d],c);bx([x-W_/3+k*W_/3,y,zf+.003],[.018,H_*.5,.006],[.55,.57,.6])}return}
+ if(/^-F/.test(b)){const n=Math.max(1,Math.round(w/18));for(let k=0;k<n;k++){const mx=x-W_/2+(k+.5)*W_/n;const m=bx([mx,y,z],[W_/n-.002,H_,d],c);if(k===0){E.mcb.push(m);E.dev[b]=m}bx([mx,y+.005,zf+.006],[.008,.018,.012],C.bk);bx([mx,y-H_*.3,zf+.001],[.012,.01,.002],[.2,.4,.8]);stub(mx,y+H_/2,y+H_/2+.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p);stub(mx,y-H_/2,y-H_/2-.07,zf-.02,/^-F2/.test(b)?wireC.r:wireC.p)}return}
+ if(/^-G/.test(b)){const g=bx([x,y,z],[W_,H_,d],c,{col2:[.45,.48,.5],st:[2,0,0,0]});if(b==='-G1')E.psu=g;E.leds.push(N(SPH(),C.gn,{p:[x+W_*.3,y+H_*.35,zf+.003],s:[.008,.008,.008],em:1}));for(let k=0;k<4;k++)bx([x-W_*.3+k*W_*.2,y-H_*.42,zf+.004],[.012,.012,.006],C.dk);stub(x,y+H_/2,y+H_/2+.06,zf-.03,wireC.p);stub(x-.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.r);stub(x+.02,y-H_/2,y-H_/2-.08,zf-.03,wireC.b);return}
+ if(/^-Q\d/.test(b)){const q=bx([x,y,z],[W_,H_,d],c);E.th.push(q);bx([x,y+.01,zf+.005],[W_*.75,.03,.01],[.85,.86,.88]);cy('z',[x,y+.012,zf+.015],.014,.016,C.bk);bx([x,y+.012,zf+.024],[.004,.022,.004],C.rd);bx([x,y-H_*.32,zf+.002],[W_*.6,.012,.004],C.wh);
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.065,zf-.025,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.08,zf-.025,wireC.p)}return}
+ if(/^-K([3-9]|10)$/.test(b)){const k_=bx([x,y,z],[W_,H_,d],c);E.cont.push(k_);bx([x,y,zf+.003],[W_*.6,H_*.35,.006],[.6,.62,.65]);bx([x,y+H_*.32,zf+.002],[W_*.7,.012,.004],C.wh);
+  for(let k=-1;k<=1;k++){stub(x+k*.012,y+H_/2,y+H_/2+.09,zf-.03,wireC.p);stub(x+k*.012,y-H_/2,y-H_/2-.07,zf-.03,wireC.p)}stub(x+.018,y+H_/2,y+H_/2+.09,zf-.01,wireC.d);return}
+ if(/^-X/.test(b)){const n=Math.floor(w/8);for(let k=0;k<n;k++){const tc=b==='-X1'?(k%2?C.bl:[.75,.15,.15]):b==='-X0'?(k%4===3?C.gn:[.6,.62,.65]):(k%10===9?C.bl:[.62,.64,.68]);bx([x-W_/2+(k+.5)*.008,y,z],[.0065,H_,d],tc);if(k%2===0){stub(x-W_/2+(k+.5)*.008,y+H_/2,y+H_/2+.06,zf-.02,b==='-X0'?wireC.p:wireC.d);if(b!=='-X0')stub(x-W_/2+(k+.5)*.008,y-H_/2,y-H_/2-.06,zf-.02,wireC.d)}}bx([x,y+H_/2+.01,zf+.001],[W_,.012,.004],C.wh);return}
+ if(/^-A\d/.test(b)){bx([x,y,z],[W_,H_,d],c);bx([x,y+H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);bx([x,y-H_*.36,zf+.004],[W_*.9,H_*.2,.008],[.5,.53,.56]);
+  const nl=b==='-A1'?8:6;for(let k=0;k<nl;k++){E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38+k*W_*.76/(nl-1),y+H_*.12,zf+.002],s:[.0045,.0045,.0045],em:1}))}
+  if(b==='-A1'){E.cpu=PZ[s+b];bx([x+W_*.25,y-H_*.05,zf+.003],[.03,.022,.004],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.38,y,zf+.003],s:[.006,.006,.006],em:1}))}
+  for(let k=0;k<6;k++){stub(x-W_*.35+k*W_*.14,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x-W_*.35+k*W_*.14,y-H_/2,y-H_/2-.07,zf-.02,wireC.d)}return}
+ if(b==='-A10'){E.sw=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<4;k++){bx([x-W_*.3+k*W_*.2,y-H_*.2,zf+.003],[.012,.012,.006],C.bk);E.leds.push(N(SPH(),C.gn,{p:[x-W_*.3+k*W_*.2,y-H_*.05,zf+.002],s:[.004,.004,.004],em:1}))}return}
+ if(/^-K4/.test(b)){const r=bx([x,y,z],[W_,H_,d],c);if(b==='-K40')E.saf=r;bx([x,y-H_*.15,zf+.003],[W_*.8,H_*.25,.006],[.25,.25,.27]);for(let k=0;k<3;k++)E.leds.push(N(SPH(),C.gn,{p:[x,y+H_*.25-k*.016,zf+.002],s:[.0045,.0045,.0045],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.d);return}
+ if(/^-K(2\d|1\d\d)$/.test(b)){bx([x,y-.01,z],[W_,H_*.6,d*.6],[.25,.25,.27]);bx([x,y+.02,zf-.01],[W_*.9,H_*.35,.03],[.95,.96,.97]);E.leds.push(N(SPH(),C.gn,{p:[x,y-.03,zf-.005],s:[.004,.004,.004],em:1}));stub(x,y+H_/2,y+H_/2+.06,zf-.02,wireC.d);stub(x,y-H_/2,y-H_/2-.06,zf-.02,wireC.r);return}
+ if(/^-U[12]/.test(b)){const u=bx([x,y,z],[W_,H_,d],c);(E.inv=E.inv||[]).push(u);const dp=bx([x,y+H_*.2,zf+.002],[W_*.45,H_*.08,.004],[.3,.85,.4],{em:1});(E.disp=E.disp||[]).push(dp);
+  for(let k=0;k<4;k++)bx([x-W_*.15+k*W_*.1,y+H_*.08,zf+.003],[.016,.016,.006],[.5,.52,.55]);for(let k=0;k<8;k++)bx([x-W_*.35+k*W_*.1,y+H_*.44,zf-.03],[.012,.03,d*.8],[.6,.62,.64]);
+  for(let k=-1;k<=1;k++){stub(x+k*.03,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.03,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}for(let k=0;k<5;k++)stub(x-.06+k*.012,y-H_/2,y-H_/2-.06,zf-.01,wireC.d);return}
+ if(b==='-U3'){E.srv=bx([x,y,z],[W_,H_,d],c);E.sdisp=bx([x,y+H_*.3,zf+.002],[W_*.5,H_*.06,.004],[.3,.85,.4],{em:1});for(let k=0;k<3;k++)bx([x,y-H_*.1-k*.05,zf+.004],[W_*.7,.03,.008],[.3,.32,.35]);for(let k=-1;k<=1;k++){stub(x+k*.02,y+H_/2,y+H_/2+.07,zf-.05,wireC.p);stub(x+k*.02,y-H_/2,y-H_/2-.08,zf-.05,wireC.p)}return}
+ if(/^-L/.test(b)){bx([x,y-H_*.4,z],[W_,H_*.2,d],[.4,.42,.45]);for(let k=-1;k<=1;k++)cy('y',[x+k*W_*.3,y+.01,z],Math.min(W_,d)*.17,H_*.6,[.72,.45,.2]);return}
+ if(b==='-R3'){bx([x,y,z],[W_,H_,d],[.75,.77,.8],{col2:[.55,.57,.6],st:[1,40,0,.5]});return}
+ if(b==='-E1'){E.dev[b]=bx([x,y,z],[W_,H_,d],c);for(let k=0;k<6;k++)bx([x,y-H_*.35+k*H_*.14,zf+.002],[W_*.85,.008,.004],[.3,.32,.35]);return}
+ bx([x,y,z],[W_,H_,d],c);
+};
+for(const L_ of PANL.L){const i0=all.length;BD(...L_);MG.dev.push({s:L_[0],b:L_[1],nm:L_[2],ns:all.slice(i0).filter(n=>!n.w)})}
+
+{
+/* ---- MONTAJ DETAYI: cihaz detayları + projeye göre gerçek kablo güzergâhları ---- */
+const LD={};for(const L_ of PANL.L){LD[L_[0]+L_[1]]=L_;if(!LD[L_[1]])LD[L_[1]]=L_}
+const geoOf=L_=>{const [s,b,nm,dx,dy,w,h]=L_,d=PDEP(b);return{s,b,dx,dy,w,h,W:w/1000,H:h/1000,x:PX0+SEC[s]*.8+(dx+w/2)/1000,y:PTOP-(dy+h/2)/1000,d,zf:PZP+d}};
+const DV={};for(const d of MG.dev)DV[d.s+d.b]=d;
+const HOLE=[.1,.1,.11],SCRW=[.66,.68,.7];
+/* klemens/vida sırası: tek kutu, şeritli (tip 7, yerel x) */
+const TS=(x,y,z,w,n,body,hole,hh,par)=>bx([x,y,z],[w,hh||.007,.003],body,{col2:hole,st:[7,n,-n/2-(.5-.22),.44]});
+const detail=(key,fn)=>{const d=DV[key];if(!d)return;const i0=all.length;fn(geoOf(LD[key]));d.ns.push(...all.slice(i0))};
+for(const L_ of PANL.L){const [s,b,nm]=L_;detail(s+b,g=>{const {x,y,W,H,zf,w,d}=g;
+ if(/^-F\d+$/.test(b)&&b!=='-F0'){const n=Math.max(1,Math.round(w/18));TS(x,y+H/2-.009,zf+.0005,W,n,[.9,.91,.92],HOLE,.008);TS(x,y-H/2+.009,zf+.0005,W,n,[.9,.91,.92],HOLE,.008);
+  for(let k=0;k<n;k++)bx([x-W/2+(k+.5)*W/n,y+H*.2,zf+.001],[W/n*.6,.009,.002],/^-F2\d/.test(b)?[.2,.4,.85]:[.95,.95,.96]);if(n>1)bx([x,y+.005,zf+.019],[W*.82,.004,.004],[.15,.15,.16]);return}
+ if(b==='-F0'){for(let k=0;k<3;k++){const mx=x-W/3+k*W/3;cy('z',[mx,y,zf+.012],.011,.024,[.88,.86,.78]);bx([mx,y,zf+.025],[.012,.003,.002],[.3,.3,.3])}TS(x,y+H/2-.01,zf+.0005,W,3,[.85,.86,.87],HOLE,.01);TS(x,y-H/2+.01,zf+.0005,W,3,[.85,.86,.87],HOLE,.01);return}
+ if(b==='-Q0'){TS(x,y+H/2-.012,zf+.0005,W*.95,3,[.9,.75,.15],HOLE,.012);TS(x,y-H/2+.012,zf+.0005,W*.95,3,[.9,.75,.15],HOLE,.012);bx([x,y-H*.3,zf+.001],[W*.6,.014,.002],C.wh);return}
+ if(/^-G/.test(b)){TS(x,y+H/2-.01,zf+.0005,W*.6,3,[.55,.58,.6],HOLE,.01);TS(x,y-H/2+.022,zf+.0005,W*.8,4,[.55,.58,.6],HOLE,.01);for(let k=0;k<5;k++)bx([x-W*.1,y+H*.3-k*.009,zf+.001],[W*.55,.003,.002],[.3,.32,.35]);cy('z',[x+W*.32,y,zf+.004],.004,.006,[.9,.55,.2]);bx([x,y-H*.12,zf+.001],[W*.7,.012,.002],C.wh);return}
+ if(/^-Q\d/.test(b)){TS(x,y+H/2-.008,zf+.0005,W*.8,3,[.42,.47,.52],HOLE,.008);TS(x,y-H/2+.008,zf+.0005,W*.8,3,[.42,.47,.52],HOLE,.008);bx([x-W/2-.0045,y+H*.05,PZP+d*.45],[.008,H*.75,d*.85],[.5,.53,.57]);bx([x-W/2-.0045,y+H*.3,PZP+d*.9],[.006,.01,.002],HOLE);return}
+ if(/^-K([3-9]|10)$/.test(b)){TS(x-W*.06,y+H/2-.008,zf+.0005,W*.72,3,[.8,.82,.84],HOLE,.008);TS(x-W*.06,y-H/2+.008,zf+.0005,W*.72,3,[.8,.82,.84],HOLE,.008);
+  bx([x+W*.4,y+H/2-.008,zf+.001],[.006,.007,.002],[.85,.2,.2]);bx([x+W*.4,y-H/2+.008,zf+.001],[.006,.007,.002],[.2,.4,.85]);
+  bx([x,y-H*.08,zf+.009],[W*.72,H*.22,.018],[.74,.76,.79]);bx([x,y-H*.08,zf+.019],[W*.3,.006,.002],HOLE);bx([x-W*.28,y+H/2+.009,zf-.012],[.013,.016,.022],[.25,.26,.28]);return}
+ if(b==='-A1'){TS(x,y+H*.36,zf+.009,W*.92,14,[.55,.58,.6],HOLE,.008);TS(x,y-H*.36,zf+.009,W*.92,12,[.55,.58,.6],HOLE,.008);
+  for(let k=0;k<3;k++){const l=N(SPH(),k?[.25,.08,.08]:C.gn,{p:[x-W*.43,y+H*.2-k*.011,zf+.003],s:[.0035,.0035,.0035],em:k?0:1});if(!k)E.leds.push(l)}
+  bx([x-W*.22,y-H/2-.007,zf-.03],[.016,.013,.014],[.16,.16,.17]);bx([x-W*.22,y-H/2-.0135,zf-.03],[.01,.002,.008],[.8,.7,.3]);
+  bx([x+W*.05,y+H*.02,zf+.001],[W*.38,.014,.002],[.75,.78,.8]);bx([x,y,zf+.0015],[W*.98,.003,.002],[.2,.6,.65]);return}
+ if(/^-A[2-6]$/.test(b)){TS(x,y+H*.36,zf+.009,W*.9,8,[.55,.58,.6],HOLE,.008);TS(x,y-H*.36,zf+.009,W*.9,8,[.55,.58,.6],HOLE,.008);bx([x,y-H*.05,zf+.001],[W*.8,.012,.002],[.75,.78,.8]);bx([x,y+H*.02,zf+.0015],[W*.98,.003,.002],b==='-A4'?[.85,.55,.2]:b==='-A2'||b==='-A3'?[.2,.6,.65]:[.6,.4,.75]);return}
+ if(b==='-A10'){for(let k=0;k<4;k++)bx([x-W*.3+k*W*.2,y-H*.35,zf+.002],[.013,.011,.006],[.12,.12,.13]);TS(x,y+H*.4,zf+.001,W*.5,2,[.5,.52,.55],HOLE,.008);return}
+ if(/^-K4/.test(b)){TS(x,y+H/2-.008,zf+.0005,W*.85,4,[.9,.75,.15],HOLE,.008);TS(x,y-H/2+.008,zf+.0005,W*.85,4,[.9,.75,.15],HOLE,.008);cy('z',[x,y+H*.02,zf+.004],.006,.006,[.2,.2,.22]);return}
+ if(/^-K(2\d|1\d\d)$/.test(b)){TS(x,y+H/2-.01,zf-.012,W*.9,2,[.3,.3,.32],HOLE,.008);TS(x,y-H/2+.01,zf-.012,W*.9,2,[.3,.3,.32],HOLE,.008);return}
+ if(/^-X\d/.test(b)){const n=Math.floor(w/8),Wn=n*.008,x0=x-W/2+Wn/2;TS(x0,y+H/2-.006,zf+.0005,Wn,n,[.7,.72,.75],HOLE,.007);TS(x0,y-H/2+.006,zf+.0005,Wn,n,[.7,.72,.75],HOLE,.007);
+  for(const sg of [-1,1]){bx([x0+sg*(Wn/2+.0015),y,PZP+d*.5],[.003,H,d],[.55,.57,.6]);bx([x0+sg*(Wn/2+.007),y,PZP+d*.45],[.009,H*.55,d*.9],[.25,.26,.28])}
+  if(b==='-X1'){bx([x0-Wn/4,y+.006,zf+.003],[Wn*.46,.004,.004],C.rd);bx([x0+Wn/4,y+.006,zf+.003],[Wn*.46,.004,.004],C.bl)}
+  if(b==='-X0'){for(let j=0;j<7;j++)bx([x0-Wn/2+(j*4+1.5)*.008,y+H*.2,zf+.003],[.03,.006,.003],[.95,.95,.96])}return}
+ if(/^-U[12]/.test(b)){bx([x,y-H*.38,zf+.002],[W*.9,H*.16,.004],[.18,.19,.21]);for(let k=0;k<8;k++)bx([x,y+H*.42-k*.008,zf+.0015],[W*.7,.003,.002],[.12,.12,.13]);
+  for(let k=0;k<2;k++)E.leds.push(N(SPH(),k?[.9,.6,.1]:C.gn,{p:[x+W*.3,y+H*.2-k*.012,zf+.003],s:[.004,.004,.004],em:1}));bx([x,y-H/2-.025,PZP+.025],[W*.9,.004,.05],C.ss);return}
+ if(b==='-U3'){for(let k=0;k<3;k++)bx([x+W*.35,y-H*.05-k*.04,zf+.006],[.02,.025,.012],[.85,.5,.15]);bx([x,y-H/2-.025,PZP+.025],[W*.9,.004,.05],C.ss);return}
+ if(/^-L/.test(b)){bx([x,y+H/2-.008,z_(g)],[W*.85,.016,.025],[.25,.26,.28]);TS(x,y+H/2-.008,PZP+d*.5+.013,W*.8,6,[.25,.26,.28],[.75,.76,.78],.008);return}
+ if(b==='-XE'){const n=Math.floor(w/40);for(let k=0;k<n;k++)cy('x',[x-W/2+(k+.5)*.04,y+.004,zf+.008],.007,.014,SCRW);return}
+ if(b==='PE'){TS(x,y,zf+.0008,W,Math.floor(w/20),[.25,.65,.3],[.85,.8,.3],H*.7);return}
+ if(b==='-B1T'){cy('z',[x,y,zf+.006],.012,.008,[.85,.86,.88]);bx([x,y+.004,zf+.011],[.003,.009,.002],C.rd);return}
+});}
+function z_(g){return PZP+g.d*.5+.005}
+
+/* ---- kanallar: içi açık (dip + iki yan duvar); kablolar görünsün ---- */
+
+const DUCTW=[];for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000,W=w/1000,H=h/1000,col=[.74,.76,.79],cs=[.62,.64,.67];
+ DUCTW.push(bx([x,y,PZP+.003],[W,H,.004],col));
+ if(w>h){for(const sg of [-1,1])DUCTW.push(bx([x,y+sg*(H/2-.0015),PZP+.03],[W,.003,.058],col,{col2:cs,st:[7,Math.round(w/12),0,.35]}))}
+ else{for(const sg of [-1,1])DUCTW.push(bx([x+sg*(W/2-.0015),y,PZP+.03],[.003,H,.058],col,{col2:cs,st:[7,1,0,0]}))}}
+MG.ducts=DUCTW;
+
+/* ---- kablo geometrisi: yönlü kutu parçalardan tek mesh; u = kümülatif uzunluk (m) ---- */
+const WX=gx=>PX0+gx/1000,WY=ym=>PTOP-ym/1000;
+const DUY=[50,320,590,860,1440];
+const TP=(key,side,k,n)=>{const L_=LD[key],[s,b,nm,dx,dy,w,h]=L_,g=geoOf(L_),isX=/^-X\d/.test(b);let lx;
+ if(isX)lx=dx+(k+.5)*8;else if(/^-A\d$/.test(b))lx=dx+w*.04+w*.92*(k+.5)/n;else lx=dx+w*(k+.5)/n;
+ const yy=side==='t'?dy+(/^-A\d$/.test(b)?h*.14:/^-U/.test(b)?0:6):dy+h-(/^-A\d$/.test(b)?h*.14:/^-U/.test(b)?0:6);
+ return{gx:SEC[s]*800+lx,y:yy,edge:side==='t'?dy:dy+h,dir:side==='t'?-1:1,zt:/^-A\d$/.test(b)?g.zf+.01:g.zf-Math.min(.012,g.d*.25)}};
+const dNear=(y,dir)=>dir<0?Math.max(...DUY.filter(v=>v<y)):Math.min(...DUY.filter(v=>v>y));
+let LANE=0;
+function route(A,B){const ln=(LANE*5)%9-4,lz=PZP+.012+(LANE*7%5)*.0075;LANE++;
+ const ya=A.duct??dNear(A.edge,A.dir),yb=B.duct??dNear(B.edge,B.dir),ly=ln*5,lx=ln*2.6,P=[];
+ const pt=(gx,ym,z)=>P.push([WX(gx),WY(ym),z]);
+ pt(A.gx,A.y,A.zt);pt(A.gx,A.edge+A.dir*8,A.zt);pt(A.gx,ya-A.dir*26,lz);pt(A.gx,ya+ly,lz);
+ if(ya!==yb){const sa=Math.floor(A.gx/800),sb=Math.floor(B.gx/800);let gv;
+  if(sa===sb){const c=[sa*800+15,sa*800+785];gv=c.reduce((m,v)=>Math.abs(A.gx-v)+Math.abs(B.gx-v)<Math.abs(A.gx-m)+Math.abs(B.gx-m)?v:m)}
+  else gv=sb>sa?sb*800+15:sb*800+785;
+  pt(gv+lx,ya+ly,lz);pt(gv+lx,yb+ly,lz)}
+ pt(B.gx,yb+ly,lz);pt(B.gx,yb-B.dir*26,lz);pt(B.gx,B.edge+B.dir*8,B.zt);pt(B.gx,B.y,B.zt);return P}
+const MK={};
+const CL={pw:[.07,.07,.08],rd:[.8,.12,.13],bl:[.12,.3,.82],bw:[.12,.3,.82],db:[.1,.14,.42],lb:[.45,.7,.95],gy:[.95,.83,.1],or:[.9,.42,.1],pn:[.1,.55,.3],gs:[.5,.52,.55],nyy:[.15,.15,.16],cu:[.86,.84,.74]};
+function addW(cat,ck,r,P,o){o=o||{};let Q=sm(P,Math.max(.006,r*5));const tot=cum(Q);const Lt=tot[tot.length-1];const big=r>.0035||o.nomark;
+ if(!big||o.fer)Q=ins(Q,[.012,.014,.026,Lt-.012,Lt-.014,Lt-.026]);
+ const mk=o.nomark?null:(l,T)=>{const e=Math.min(l,T-l);return e<.012?1.28:(e>.014&&e<.026)?1.75:1};
+ const {G,L}=gTube(Q,r,o.nomark?null:mk,o.nomark?5:6);const st=ck==='gy'?[8,L,30,.5]:ck==='bw'?[8,L,22,.18]:[8,L,0,0];
+ if(o.nomark)st[0]=ck==='gy'?2:0,st[1]=30,st[2]=0,st[3]=.5;
+ const n=N(up(G),CL[ck],ck==='gy'?{col2:[.1,.6,.2],st}:ck==='bw'?{col2:[.95,.95,.97],st}:{st});n.L=L;n.cut=1e9;n.PP=Q;n.PL=cum(Q);(MW[cat]=MW[cat]||[]).push(n);return n}
+const W=(cat,ck,r,A,B,o)=>addW(cat,ck,r,route(A,B),o);
+const T=TP;
+/* özel noktalı yollar (mm, z) */
+const WP=(cat,ck,r,pts,o)=>addW(cat,ck,r,pts.map(([gx,ym,z])=>[WX(gx),WY(ym),z]),o);
+const ZF=k=>geoOf(LD[k]).zf;
+/* 1) ana besleme ve dağıtım */
+{const q=k=>T('-Q0','t',k,3),z=ZF('-Q0')-.012;
+ WP('ana','nyy',.011,[[95,-120,z],[95,25,z]],{nomark:1});
+ for(let k=0;k<3;k++)WP('ana','pw',.0045,[[95+(k-1)*8,25,z],[q(k).gx,60,z],[q(k).gx,q(k).y,z]]);
+ WP('ana','gy',.0045,[[95,25,z],[22,40,PZP+.03],[22,1700,PZP+.03],[60,1735,ZF('PE')-.004]]);
+ for(let k=0;k<3;k++){const w_=W('ana','pw',.0045,T('-Q0','b',k,3),T('-F0','t',k,3));if(!k)HEROW=w_}
+ const zb=ZF('-F1')+.006;WP('ana','cu',.0035,[[312,116,zb],[482,116,zb]],{nomark:1});WP('ana','cu',.003,[[492,116,zb],[594,116,zb]],{nomark:1});
+ const zq=ZF('-Q3')+.006;WP('ana','cu',.0035,[[42,386,zq],[413,386,zq]],{nomark:1});
+ for(let k=0;k<3;k++){W('ana','pw',.0045,T('-F0','b',k,3),T('-F1','t',k,3));W('ana','pw',.0045,T('-F0','b',k,3),T('-Q3','t',k,3))}
+ W('ana','pw',.0035,T('-F0','b',0,3),T('-F10','t',0,1))}
+/* 2) DOL motor çıkışları: −Q → −K → −X0 */
+{const M=['-3','-5','-6','-7','-8','-9','-10'];M.forEach((m,j)=>{for(let k=0;k<3;k++){W('motor','pw',.0022,T('-Q'+m.slice(1),'b',k,3),T('-K'+m.slice(1),'t',k,4));W('motor','pw',.0022,T('-K'+m.slice(1),'b',k,4),T('-X0','t',j*4+k))}
+ const pe=T('-X0','b',j*4+3);WP('motor','gy',.0022,[[pe.gx,pe.y,pe.zt],[pe.gx,1735,ZF('PE')-.002]],{nomark:1});
+ const xc=T('-X0','b',j*4+1);FLD.push(WX(xc.gx));WP('motor','gs',.0055,[[xc.gx,1580,xc.zt+.01],[xc.gx,1700,PZP+.09],[xc.gx,1830,PZP+.09]],{nomark:1})})}
+/* 3) sürücü güç devreleri */
+{for(let k=0;k<3;k++){W('surucu','pw',.0028,T('-F1','b',k,3),T('+A3-L1','t',k,6));W('surucu','pw',.0028,T('+A3-L1','t',k+3,6),T('-U1','b',k,6));
+ W('surucu','pw',.0028,T('-F2','b',k,3),T('+A3-L2','t',k,6));W('surucu','pw',.0028,T('+A3-L2','t',k+3,6),T('-U2','b',k,6));W('surucu','pw',.0024,T('-F3','b',k,3),T('-U3','b',k,6))}
+ for(let k=0;k<2;k++)W('surucu','pw',.0024,T('-U3','b',3+k,6),T('-R3','t',k*3,4));
+ for(const u of ['-U1','-U2']){const a=T(u,'b',4,6);WP('surucu','or',.0075,[[a.gx,a.y,a.zt-.02],[a.gx,a.y+60,PZP+.09],[a.gx,1505,PZP+.03],[a.gx,1840,PZP+.03]],{nomark:1});
+  const p=T(u,'b',5,6);WP('surucu','gy',.0028,[[p.gx,p.y,p.zt-.02],[p.gx,p.y+50,PZP+.07],[p.gx,1735,ZF('+A3PE')-.002]],{nomark:1})}
+ const a=T('-U3','b',5,6);WP('surucu','or',.0065,[[a.gx,a.y,a.zt-.02],[a.gx,560,PZP+.09],[1600+745,590,PZP+.09],[1600+745,1505,PZP+.03],[1600+745,1840,PZP+.03]],{nomark:1})}
+/* 4) 230 V AC kumanda (kırmızı) ve nötr (açık mavi) */
+{W('k230','rd',.002,T('-F10','b',0,1),T('-G1','t',0,3));W('k230','rd',.002,T('-F10','b',0,1),T('-G2','t',0,3));
+ W('k230','lb',.002,T('-X0','t',68),T('-G1','t',1,3));W('k230','lb',.002,T('-X0','t',68),T('-G2','t',1,3));
+ W('k230','rd',.002,T('-F11','b',0,1),T('-B1T','t',0,2));W('k230','rd',.002,T('-B1T','t',1,2),T('-E1','t',0,2));W('k230','lb',.002,T('-X0','t',69),T('-E1','t',1,2));
+ W('k230','rd',.002,T('-F14','b',0,1),T('-K40','t',0,4));W('k230','rd',.002,T('-K40','b',3,4),T('-K103','t',0,2));
+ const R=['-K103','-K105','-K106','-K107','-K108','-K109','-K110'],z=ZF('-K103')-.01;
+ for(let j=0;j<R.length-1;j++){const a=T(R[j],'t',0,2),b=T(R[j+1],'t',0,2);WP('k230','rd',.0018,[[a.gx,a.y,z],[a.gx,a.y-12,z+.004],[b.gx,b.y-12,z+.004],[b.gx,b.y,z]],{nomark:1})}
+ R.forEach((r_,j)=>W('k230','rd',.0018,T(r_,'b',0,2),T(r_==='-K110'?'-K10':'-K'+r_.slice(4),'t',3,4)));
+ const K=['-K3','-K5','-K6','-K7','-K8','-K9','-K10'],zk=ZF('-K3');
+ for(let j=0;j<K.length-1;j++){const a=T(K[j],'b',3,4),b=T(K[j+1],'b',3,4);WP('k230','lb',.0018,[[a.gx,a.y,zk],[a.gx,a.y+10,zk+.004],[b.gx,b.y+10,zk+.004],[b.gx,b.y,zk]],{nomark:1})}
+ W('k230','lb',.0018,T('-K10','b',3,4),T('-X0','t',67))}
+/* 5) 24 V DC: + mavi, 0 V mavi-beyaz */
+{for(const f of ['-F21','-F22','-F24'])W('dc24','bl',.0022,T('-G1','b',0,4),T('+A1'+f,'t',0,1));for(const f of ['-F23','-F25'])W('dc24','bl',.0022,T('-G2','b',0,4),T('+A1'+f,'t',0,1));
+ W('dc24','bw',.0022,T('-G1','b',2,4),T('-X1','t',1));W('dc24','bw',.0022,T('-G2','b',2,4),T('-X1','t',19));
+ W('dc24','bl',.0018,T('-F21','b',0,1),T('-A1','t',0,14));W('dc24','bw',.0018,T('-X1','b',1),T('-A1','t',1,14));
+ for(const a of ['-A2','-A3','-A4','-A5','-A6'])W('dc24','bl',.0015,T('-A1','t',0,14),T(a,'t',0,8));
+ W('dc24','bl',.0018,T('-F22','b',0,1),T('-X1','t',0));W('dc24','bl',.0018,T('-F23','b',0,1),T('-X1','t',18));
+ for(let k=0;k<3;k++){W('dc24','bl',.0016,T('-X1','b',2*k),T('-X2','t',9+10*k));W('dc24','bw',.0016,T('-X1','b',2*k+1),T('-X2','b',9+10*k))}
+ W('dc24','bl',.0016,T('-X1','b',18),T('-A4','t',1,8));W('dc24','bl',.0016,T('-X1','b',20),T('-X3','t',50));
+ W('dc24','bl',.0018,T('-F24','b',0,1),T('-A10','t',0,2));W('dc24','bl',.0018,T('-F24','b',0,1),T('-K40','t',1,4));W('dc24','bl',.0018,T('-F25','b',0,1),T('-K42','t',1,4))}
+/* 6) dijital girişler: −X2 → kartlar (koyu mavi 0,75 mm²) */
+{let k=0;const nxt=()=>{while(k%10===9)k++;return k++};
+ for(let j=0;j<16;j++)W('di','db',.0013,T('-X2','t',nxt()),T('-A2','b',j,16));
+ for(let j=0;j<16;j++)W('di','db',.0013,T('-X2','t',nxt()),T('-A3','b',j,16));
+ for(let j=0;j<14;j++)W('di','db',.0013,T('-X2','t',nxt()),T('-A1','t',j,14))}
+/* 7) çıkışlar ve analog */
+{const R=['-K103','-K105','-K106','-K107','-K108','-K109','-K110','-K28','-K29'];
+ R.forEach((r_,j)=>W('dq','db',.0013,T('-A4','b',j,16),T(r_,'t',1,2)));
+ for(let j=9;j<16;j++)W('dq','db',.0013,T('-A4','b',j,16),T('-X3','t',j-9));
+ for(let j=0;j<10;j++)W('dq','db',.0013,T('-A1','b',j,12),T('-X3','t',10+j));
+ W('dq','gs',.0036,T('-A5','b',3,8),T('-X4','t',4));W('dq','gs',.0036,T('-A5','b',6,8),T('-X4','t',6));W('dq','gs',.0036,T('-A6','b',2,8),T('-X4','t',12));W('dq','gs',.0036,T('-A1','b',10,12),T('-X4','t',16));
+ for(const k of [4,6,12,16]){const a=T('-X4','b',k);WP('dq','gy',.0014,[[a.gx,a.y,a.zt],[a.gx,a.y+40,PZP+.05],[a.gx,1514,ZF('+A2-XE')+.004]],{nomark:1})}}
+/* 8) Profinet (yeşil) ve PE (sarı-yeşil) */
+{const a=T('-A1','b',2,12);W('pn','pn',.003,a,T('-A10','b',0,4),{nomark:1});
+ W('pn','pn',.003,T('-A10','b',1,4),T('-U1','t',6,8),{nomark:1});W('pn','pn',.003,T('-A10','b',2,4),T('-U2','t',6,8),{nomark:1});W('pn','pn',.003,T('-A10','b',3,4),T('-U3','t',5,8),{nomark:1});
+ const s=T('-A10','t',1,2);WP('pn','pn',.003,[[s.gx,s.y,s.zt],[s.gx,50,PZP+.03],[1580,50,PZP+.03],[1580,-120,PZP+.03]],{nomark:1});
+ const zp=ZF('PE')-.002;WP('pe','gy',.006,[[60,1735,zp],[800+60,1735,zp]],{nomark:1});WP('pe','gy',.006,[[800+700,1735,zp],[1600+60,1735,zp]],{nomark:1});
+ for(let s_=0;s_<3;s_++){const x=s_*800+400;WP('pe','gy',.004,[[x,1735,zp],[x,1790,PZP+.01],[x+60,1790,PZP+.004]],{nomark:1})}
+ WP('pe','gy',.004,[[60,1735,zp],[5,1735,PZP+.03],[5,1000,PZP+.36]],{nomark:1});WP('pe','gy',.004,[[2340,1735,zp],[2395,1735,PZP+.03],[2395,1000,PZP+.36]],{nomark:1})}
+const MKN={};for(const c in MK){MKN[c]=N(up(MK[c]),[.97,.97,.98])}
+
+const hq=TP('-Q0','b',0,3);HQ={x:WX(hq.gx),y:WY(hq.edge),z:hq.zt};
+
+}
+/* ===== ZAMAN ÇİZELGESİ ===== */
+const V3=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const CU=(b,dy,d,yaw,pitch)=>[PZ[b][0],PZ[b][1]+(dy||0),PZ[b][2]+.08,d,yaw,pitch];
+const PLD={};for(const L_ of PANL.L)PLD[L_[0]+L_[1]]=L_;
+const devXYZ=k=>PZ[k];
+/* adım listesi */
+const ST=[],SCH=[],TRK={};
+const step=o=>{o.i=ST.length;ST.push(o);TRK[o.i]=[];return o.i};
+function at(s,f0,f1,ns,kind,arg){for(const n of [].concat(ns)){if(!n.p0){n.p0=n.p.slice();n.s0=n.s.slice();n.r0=n.r.slice();n.a0=n.a}SCH.push({n,s,f0,f1,kind,arg})}}
+function seq(s,f0,f1,items,kind,arg,tr){const n=items.length;if(!n)return;const wn=n===1?1:Math.min(.25,Math.max(.03,2.5/n));
+ items.forEach((it,j)=>{const w0=f0+(f1-f0)*(1-wn)*(n===1?0:j/(n-1)),w1=w0+(f1-f0)*wn;at(s,w0,w1,it,kind,typeof arg==='function'?arg(it,j):arg);if(tr)TRK[s].push({w0,w1,pos:()=>tr(it,j,w0,w1),idx:j})})}
+function trk(s,f0,f1,list){const n=list.length;list.forEach((l,j)=>{const w0=f0+(f1-f0)*j/n,w1=f0+(f1-f0)*(j+1)/n;TRK[s].push({w0,w1,pos:typeof l.p==='function'?l.p:()=>l.p,idx:j,lab:l.t,spin:l.spin})})}
+const headAt=(w,s)=>{const P=w.PP,L=w.PL;if(s<=0)return P[0];for(let i=1;i<P.length;i++){if(L[i]>=s){const t=(s-L[i-1])/Math.max(1e-6,L[i]-L[i-1]);return add(P[i-1],sc(sub(P[i],P[i-1]),t))}}return P[P.length-1]};
+const trkW=(it)=>headAt(it,it.cut>=1e8?it.L:it.cut);
+/* parça grupları */
+const PLD2={};
+const GD={a1:[],mk:[],a2:[],drv:[],term:[]};
+for(const d of MG.dev){if(!d.ns.length)continue;const k=PLD[d.s+d.b],b=d.b,x=PX0+SEC[d.s]*.8+(k[3]+k[5]/2)/1000,y=PTOP-(k[4]+k[6]/2)/1000,W_=k[5]/1000,H_=k[6]/1000;
+ if(W_>.03)d.ns.push(bx([x+.005,y-.007,PZP+.0012],[W_*1.05,H_*1.04,.0008],[0,0,0],{a:.3}));
+ d.x=x;d.y=y;d.W=W_;d.H=H_;d.zf=PZ[d.s+b][2];
+ const c=/^-X|^PE$/.test(b)?'term':/^-Q\d|^-K([3-9]|10)$/.test(b)?'mk':d.s==='+A1'?'a1':d.s==='+A2'?'a2':'drv';GD[c].push(d)}
+for(const k in GD)GD[k].sort((a,b)=>(b.y-a.y)>.05?1:(a.y-b.y)>.05?-1:a.x-b.x);
+const DUCTG=[];for(let i=0;i<MG.ducts.length;i+=3)DUCTG.push(MG.ducts.slice(i,i+3));
+const SCR=(x,y,z,r)=>{r=r||.0065;return[cy('z',[x,y,z],r,.004,[.78,.8,.83]),bx([x,y,z+.0022],[r*1.6,.0014,.0012],[.1,.1,.11])]};
+const devPos=d=>()=>{const n=d.ns[0];return[n.p[0],n.p[1],n.p[2]+n.s[2]/2+.02]};
+const camP=(c,k)=>c.length&&Array.isArray(c[0])?c[k]:c;
+/* ---- 0 atölye ---- */
+step({n:'Atölye, proje ve malzeme',d:'Pano atölyede boş gövde olarak başlar. Elektrik projesi (yerleşim, tek hat, klemens planı, malzeme listesi) masaya serilir; palete gelen malzemeler listeyle tek tek karşılaştırılır. Kapaklar sökülmüş veya sonuna kadar açıktır; çalışma alanı sarı bantla işaretlidir.',w:'Kod, akım değeri ve kart tipi listedekiyle aynı mı? Yanlış ayar aralığında gelen motor koruma şalteri en sık rastlanan hatadır.',dur:9,cam:[[14.7,1.1,.7,7.2,.95,.24],[18.0,1.2,.1,5.6,.12,.16]],
+ mats:[['Gövde','2400×2000×400 mm, IP55, 3 bölmeli, soklu, RAL 7035'],['Montaj plakası','3 adet galvanizli, bölme başına 1'],['Proje','32 sayfa A3 elektrik projesi'],['Palet','Cihazlar, klemensler, kablo makaraları, etiketler']],tool:null});
+/* ---- 1 gövde ---- */
+const sGov=step({n:'Gövde kontrolü',d:'Gövde su terazisiyle düzlenir, boya ve conta kontrol edilir, kapı menteşeleri ve toprak cıvatası denenir. Üç bölme birbirine cıvatalıdır; kapılar bu aşamada sonuna kadar açık tutulur ve ilerleyen aşamada düzgün kapanması için menteşeler kontrol edilir.',w:'Eğri duran pano kapakların kapanmamasına ve plakanın eğik montajına yol açar; önce terazi.',dur:8,cam:[[16.2,2.0,.2,3.4,.85,.32],[19.6,1.5,.2,3.6,-.55,.2]],mats:[['Su terazisi','Gövde üstünde, her iki yönde']]});
+at(sGov,0,.12,LEVEL,'fade');at(sGov,.88,1,LEVEL,'out');at(sGov,0,.12,LEVEL.sub,'fade');at(sGov,.88,1,LEVEL.sub,'out');
+/* ---- 2 plaka ---- */
+const sPl=step({n:'Montaj plakası',d:'Galvanizli montaj plakası gövdenin ön açıklığından iki kişiyle içeri taşınır ve arka duvara oturtulur; dört köşesi M6 cıvata ve pulla sıkılır. Plakayı panoda değil masada işlemek talaşın cihazlara girmesini önler.',w:'Plakayı gövdeye PE örgüsüyle ayrıca bağla; boya veya yağ varsa temas yüzeyini temizle.',dur:11,cam:[[18.1,1.1,.2,4.2,.18,.15],[16.9,1.8,-.1,2.5,.45,.2]],mats:[['Montaj plakası','3 mm galvanizli sac × 3'],['Cıvata','M6 × 12, 12 adet, pullu'],['Alet','Torklu tornavida']],tool:'tq'});
+seq(sPl,0,.5,MG.plate,'in',{o:[0,0,.9]},(n)=>[n.p[0],n.p[1],n.p[2]+.1]);
+const PLSC=[];for(const n of MG.plate)for(const [dx,dy] of [[-.355,.93],[.355,.93],[-.355,-.93],[.355,-.93]])PLSC.push(SCR(n.p0[0]+dx,n.p0[1]+dy,-.329,.008));
+seq(sPl,.5,.96,PLSC,'pop',null,it=>[it[0].p[0],it[0].p[1],it[0].p[2]+.004]);
+/* ---- 3 delik ---- */
+const RSX=[.07,.22,.37,.52,.67],RSP=[];
+for(const [s,y] of PANL.R)for(const dx of RSX)RSP.push([PX0+SEC[s]*.8+dx,PTOP-y/1000]);
+const sHole=step({n:'Delik açma ve kılavuz çekme',d:'DIN raylarının vida yerleri plaka üzerinde işaretlenir; akülü matkapla delinir ve M5 kılavuz çekilir. Rayı delikten önce yerine tutup işaretlemek, deliklerin raya tam uymasını sağlar.',w:'Delme sırasında talaş cihaz yerlerine düşmesin; sonunda plakayı elektrik süpürgesiyle temizle.',dur:12,cam:[[17.3,1.8,-.3,2.0,.15,.2],[18.9,.8,-.3,2.0,-.15,.2]],mats:[['Matkap ucu','5 mm HSS, 45 delik'],['Kılavuz','M5'],['Raylar','9 adet 35×7,5 DIN rayı']],tool:'drill'});
+const HOLE=RSP.map(p=>cy('z',[p[0],p[1],-.3297],.0045,.0008,[.07,.07,.08]));
+seq(sHole,0,1,HOLE,'pop',null,(it)=>[it.p[0],it.p[1],-.3297+.03]);
+/* ---- 4 raylar ---- */
+const sRail=step({n:'DIN rayları',d:'35×7,5 mm DIN rayları kesilir, çapakları alınır ve her 15 cm\'de bir M5 cıvata ile plakaya sabitlenir. Raylar yatay ve birbirine paralel; üst, orta ve alt olmak üzere her bölmede üç sıra.',w:'Ray ile kanal arasında 30–40 mm boşluk bırak; teller rahat bükülür, etiketler okunur.',dur:11,cam:[[17.3,1.8,-.3,2.1,.1,.18],[18.9,.5,-.3,2.6,-.1,.15]],mats:[['DIN rayı','35×7,5 mm, çelik, 9 adet'],['Cıvata','M5 × 10 + pul, 45 adet']],tool:'drv'});
+seq(sRail,0,.5,MG.rails,'in',{o:[0,0,.3]},(n)=>[n.p[0],n.p[1],n.p[2]+.04]);
+const RSC=RSP.map(p=>SCR(p[0],p[1],PZP+.0125,.0055));
+seq(sRail,.5,1,RSC,'pop',null,it=>[it[0].p[0],it[0].p[1],it[0].p[2]+.004]);
+/* ---- 5 kanallar ---- */
+const sDuct=step({n:'Kablo kanalları',d:'60×60 mm delikli kablo kanalları kesilip çapakları alınır, raylar arasına ve bölmelerin kenarlarına vidalanır. Yatay kanallar cihaz sıralarının arasında, dikey kanallar bölme kenarlarındadır.',w:'Kanalda mutlaka %30 boş yer bırak; ileride eklenecek teller için.',dur:10,cam:[[17.2,1.6,-.3,2.6,.15,.16],[19.1,.7,-.3,2.8,-.1,.14]],mats:[['Kablo kanalı','Delikli, 60×60 mm, gri'],['Kapak','Menteşesiz, klipsli']],tool:'drv'});
+seq(sDuct,0,.6,DUCTG,'in',{o:[0,0,.3]},(it)=>[it[0].p[0],it[0].p[1],it[0].p[2]+.05]);
+const DSC=[];for(const [s,dx,dy,w,h] of PANL.D){const x=PX0+SEC[s]*.8+(dx+w/2)/1000,y=PTOP-(dy+h/2)/1000,L=Math.max(w,h)/1000,nn=Math.max(2,Math.round(L/.3));for(let k=0;k<nn;k++){const t=(k+.5)/nn-.5;DSC.push(SCR(w>h?x+t*L*.96:x,w>h?y:y+t*L*.96,PZP+.0065,.0045))}}
+seq(sDuct,.55,1,DSC,'pop',null,it=>[it[0].p[0],it[0].p[1],it[0].p[2]+.004]);
+/* ---- 6-10 cihazlar ---- */
+const devKind=(d)=>({o:[0,0,.18],tilt:{pv:[d.x,d.y+d.H/2,d.zf],a:-.4}});
+const mount=(key,name,txt,warn,cam,mats,dur,f1)=>{const s=step({n:name,d:txt,w:warn,dur,cam,mats,tool:'hand'});seq(s,0,f1||.96,GD[key].map(d=>d.ns),'in',(it,j)=>devKind(GD[key][j]),(it,j)=>devPos(GD[key][j])());return s};
+const sA1=mount('a1','+A1 güç cihazları','Üst rayda soldan sağa: −Q0 ana şalter, −F0 sigorta altlığı, −F1…−F3 üç kutuplu MCB\'ler, −F10…−F14 tek kutuplu MCB\'ler ve −G1/−G2 güç kaynakları. Orta rayda −F21…−F25 24 V sigortaları, −B1T termostat ve −E1 pano fanı. Her cihaz önce rayın üst kenarına takılır, sonra alttan bastırılarak klik sesiyle oturur.','Güç kaynaklarının üstünde ve altında havalandırma boşluğu bırak; ölçüsü cihaz kılavuzunda yazar.',[[17.0,2.05,-.1,2.6,.6,.2],[17.6,1.8,-.1,1.9,.15,.14]],[['−Q0','Ana şalter 3P 80 A, kapı kollu, kilitlenebilir'],['−F0','Sigorta altlığı 3P + gG 63 A'],['−F1 / −F2 / −F3','MCB 3P C20 / C16 / C10'],['−F10…−F14','MCB 1P C6 / C10 / C10 / C16 / C4'],['−F21…−F25','MCB 1P 24 V DC (2–10 A)'],['−G1 / −G2','Güç kaynağı 230 V AC → 24 V DC, 10 A / 20 A'],['−B1T / −E1','Pano termostatı, fan + filtre']],17);
+const sMK=mount('mk','Motor koruma şalterleri ve kontaktörler','Orta rayda −Q3…−Q10 motor koruma şalterleri (yanlarında yardımcı kontak bloğu), alt rayda her birinin altına −K3…−K10 kontaktörleri takılır. Motor koruma şalteri motor etiketindeki nominal akıma ayarlanır.','Fazla yüksek ayar motoru korumaz, fazla düşük ayar boşuna attırır. Ayarı motor etiketinden oku.',[[17.1,1.0,-.1,2.3,.55,.18],[17.3,.95,-.1,1.4,-.2,.12]],[['−Q3 / −K3','MKŞ 2,2–3,2 A, ayar 2,6 A · dilme bıçak'],['−Q5 / −K5','MKŞ 2,8–4 A, ayar 3,4 A · recutter mil'],['−Q6 / −K6','MKŞ 4,5–6,3 A, ayar 4,7 A · kurutma fanı'],['−Q7 / −K7','MKŞ 0,9–1,25 A, ayar 1,0 A · tutkal pompası'],['−Q8 / −K8','MKŞ 5,5–8 A, ayar 6,3 A · toz emme'],['−Q9 / −K9','MKŞ 1,1–1,6 A, ayar 1,4 A · kurutma konv.'],['−Q10 / −K10','MKŞ 0,9–1,25 A, ayar 1,0 A · paket konv.'],['Kontaktör','9 A AC-3, bobin 230 V AC, 1NO yardımcı + RC söndürücü']],13,.97);
+const sA2=mount('a2','+A2 PLC, kartlar ve röleler','Üst rayda −A1 CPU 1214C, sağına −A2…−A6 giriş/çıkış kartları (yan konnektörler birbirine geçer), −A10 Profinet switch ve −K40…−K42 emniyet röleleri. Orta rayda −K103…−K110, −K28, −K29 arayüz röleleri soketleriyle birlikte takılır.','Kartların sırası TIA Portal donanım konfigürasyonuyla aynı olmalı; yan konnektörler tam oturmalı.',[[18.15,1.95,-.1,2.2,-.45,.16],[18.1,1.7,-.1,1.7,.2,.12]],[['−A1','CPU 1214C DC/DC/DC · 6ES7214-1AG40-0XB0'],['−A2, −A3','SM 1221 DI16 · 6ES7221-1BH32-0XB0'],['−A4','SM 1222 DQ16 · 6ES7222-1BH32-0XB0'],['−A5','SM 1231 RTD 4× · 6ES7231-5PD32-0XB0'],['−A6','SM 1232 AQ2 · 6ES7232-4HB32-0XB0'],['−A10','Profinet switch, 4 port'],['−K40…−K42','Emniyet rölesi, çift kanal, 3NO'],['−K103…−K29','Arayüz rölesi 24 V DC, 1 CO 6 A, LED + diyotlu soket']],17);
+const sDrv=step({n:'+A3 sürücüler',d:'−U1 (7,5 kW) ve −U2 (5,5 kW) inverterleri, −U3 servo sürücü ve hat şokları −L1/−L2 ağır olduğundan doğrudan plakaya, dört köşesinden M5 vidayla sabitlenir. Alta fren direnci −R3 takılır.',w:'Sürücü ile plaka arasında boyasız, geniş temas yüzeyi bırak: EMC için şarttır. Fren direnci ısınır; hiçbir kablo ona değmesin.',dur:12,cam:[[18.7,1.5,-.1,2.8,-.3,.2],[19.0,1.5,-.1,1.7,.3,.14]],mats:[['−U1','İnverter 7,5 kW → −M1 sarma'],['−U2','İnverter 5,5 kW → −M2 dilme'],['−U3','Servo sürücü 1,5 kW → −M4 uçar kesme'],['−L1 / −L2','Hat şoku (sürücü girişi)'],['−R3','Fren direnci (−U3)'],['Cıvata','M5 × 16 + pul, 12 adet']],tool:'tq'});
+seq(sDrv,0,.55,GD.drv.map(d=>d.ns),'in',(it,j)=>({o:[0,0,.3]}),(it,j)=>devPos(GD.drv[j])());
+const DRS=[];for(const d of GD.drv)if(/^-U/.test(d.b))for(const [sx,sy] of [[-1,1],[1,1],[-1,-1],[1,-1]])DRS.push(SCR(d.x+sx*(d.W/2-.012),d.y+sy*(d.H/2-.014),d.zf+.001,.0075));
+seq(sDrv,.55,.97,DRS,'pop',null,it=>[it[0].p[0],it[0].p[1],it[0].p[2]+.004]);
+const sTerm=mount('term','Klemensler, PE ve EMC baraları','−X0 motor güç, −X1 24 V dağıtım, −X2 giriş, −X3 çıkış, −X4 analog klemensleri tek tek rayın üstüne itilerek takılır; uçlara son plaka ve klemens durdurucu eklenir, −X1\'e kırmızı/mavi köprüler geçirilir. Alt bölüme EMC (bakır) ve PE (yeşil) baraları takılır.','Klemens sırası klemens planıyla (sayfa 26) aynı olsun; sahadaki elektrikçi buna göre arar.',[[17.9,.75,-.1,2.7,.15,.12],[18.4,.75,-.1,1.8,-.2,.1]],[['−X0','Motor güç klemensleri, U-V-W-PE grupları'],['−X1','24 V dağıtım, kırmızı (+) / mavi (0 V) köprülü'],['−X2','Giriş klemensleri'],['−X3','Çıkış klemensleri'],['−X4','Analog klemensleri, ekranlı'],['−XE','EMC ekran barası + kelepçeler'],['PE','Koruma iletkeni barası'],['Aksesuar','Son plaka, durdurucu, köprü, numara şeridi']],11,.95);
+const sLbl=step({n:'Etiketleme',d:'Her cihaz proje koduyla etiketlenir (−Q0, −K3, −A1…), klemenslere numara şeridi takılır. Kod, projedeki sembolle ve klemens planıyla birebir aynıdır. Kablo hazırlığında her tele aynı numaranın yazıldığı kılıf geçirilecek.',w:'Etiket projedeki kodla bire bir aynı olmalı. Arızada ilk bakılan şey budur.',dur:9,cam:[[17.3,1.8,-.1,2.8,.2,.15],[18.9,1.0,-.1,3.0,-.2,.12]],mats:[['Etiket','Cihaz kodu: −Q0, −K3, −A1…'],['Klemens','Numara şeridi: −X2:1, 2, 3…'],['Tel','İki uçta tel numarası kılıfı'],['Kablo','Kablo numarası: −W10…−W40']],tool:null});
+/* ---- 11 hero tel ---- */
+const sHero=step({n:'Bir telin hazırlanışı (detay)',d:'Bir güç teli şöyle hazırlanır: telin ucu 12 mm soyulur, bakır ucuna yüksük (kablo ucu) geçirilip pense ile sıkıştırılır, tel numarası kılıfı takılır; uç klemensin kovanına sonuna kadar itilir ve torklu tornavidayla sıkılır. Bu detay −Q0 çıkışındaki ilk tel içindir; tüm teller aynı işlemden geçer.',w:'Yüksüksüz çok telli tel klemense bağlanmaz. Tork değeri cihaz üzerinde yazar; fazlası klemensi, azı bağlantıyı bozar ve ısınır.',dur:20,cam:[[HQ.x,HQ.y-.03,HQ.z,.6,.45,.16],[HQ.x,HQ.y-.03,HQ.z,.36,-.2,.12]],mats:[['Tel','4 mm² bükümlü, siyah, 80 cm'],['Yüksük','4 mm² DIN 46228, 12 mm'],['Soyma aleti','Otomatik tel soyucu'],['Pense','Yüksük sıkıştırma pensesi'],['Tel kılıfı','Beyaz, numaralı (−Q0:2)'],['Tornavida','Torklu, 1,2 Nm']],tool:'strip'});
+const HP=grp([HQ.x,HQ.y,HQ.z]);
+const hWire=cy('y',[0,-.082,0],.0045,.08,[.07,.07,.08],{par:HP}),hCu=cy('y',[0,-.036,0],.0028,.012,[.85,.55,.3],{par:HP}),hSl=cy('y',[0,-.036,0],.0049,.012,[.07,.07,.08],{par:HP}),
+ hFer=cy('y',[0,-.0335,0],.0037,.014,[.82,.84,.86],{par:HP}),hMk=cy('y',[0,-.07,0],.0058,.012,[.97,.97,.98],{par:HP});
+const hGrp=[hWire,hCu,hSl,hFer,hMk];for(const n of hGrp){n.vis=false;n.p0=n.p.slice();n.s0=n.s.slice();n.r0=n.r.slice()}
+at(sHero,0,.02,[hWire,hCu,hSl],'show');at(sHero,.28,.3,[hFer],'show');at(sHero,.5,.52,[hMk],'show');at(sHero,.86,1,[HEROW],'show');
+const hP=(dy,dz)=>()=>[HP.p[0],HP.p[1]+dy,HP.p[2]+(dz||0)];
+TRK[sHero].push({w0:0,w1:.28,pos:()=>[HQ.x,HP.p[1]-.034+hSl.p[1]+.036,HQ.z+.015],idx:0},{w0:.28,w1:.5,pos:hP(-.034,.012),idx:1},{w0:.5,w1:.7,pos:hP(-.07,.012),idx:2},{w0:.7,w1:.84,pos:hP(-.08,.012),idx:3},{w0:.84,w1:1,pos:()=>[HQ.x,HQ.y+.012,HQ.z+.034],idx:4});
+ST[sHero].labs=[{f0:.02,f1:.28,pos:hP(-.07,.03),t:'Soyma: 12 mm'},{f0:.3,f1:.5,pos:hP(-.06,.03),t:'Yüksük sıkıştırma'},{f0:.52,f1:.7,pos:hP(-.09,.03),t:'Tel kılıfı: −Q0:2'},{f0:.7,f1:.84,pos:hP(-.1,.03),t:'Klemense itme'},{f0:.86,f1:1,pos:()=>[HQ.x,HQ.y+.03,HQ.z+.03],t:'Tork: 1,2 Nm'}];
+/* ---- 12.. kablolama ---- */
+const wireStep=(name,d,w,dur,cam,mats,cats,except)=>{const s=step({n:name,d,w,dur,cam,mats,tool:'drv'});let ws=[];for(const c of cats)ws=ws.concat(MW[c]||[]);if(except)ws=ws.filter(x=>x!==except);seq(s,0,.97,ws,'grow',null,(it)=>trkW(it));s.nw=ws.length;return s};
+const sW1=wireStep('Kablolama 1 · Ana besleme ve güç dağıtımı','−W40 (NYY 5×16) panoya üstten girer: üç faz −Q0\'a, PE doğrudan PE barasına. −Q0 → −F0 siyah 16 mm². −F0\'dan MCB\'lerin tarak barasına ve motor koruma şalterlerinin 3 faz barasına beslenir. Her tel hazırlanıp yüksükle klemense bağlanır, vida torkla sıkılır.','Çok telli iletkenin her ucuna yüksük. Vidayı cihaz üzerinde yazan torkla sık; gevşek güç klemensi ısınıp yanar.',13,[[17.4,1.65,-.1,1.8,.35,.15],[17.25,1.2,-.1,1.7,-.1,.1]],[['−W40 → −Q0','NYY 5×16, 3 faz + PE'],['−Q0 → −F0','16 mm² siyah'],['−F0 → baralar','Tarak bara + 3 faz bara'],['PE','16 mm² sarı-yeşil → PE barası'],['Uç','Yüksük + cihazdaki tork değeri']],['ana'],HEROW);
+const sW2=wireStep('Kablolama 2 · Motor çıkışları (DOL)','Her motor için: MKŞ alt uçları (2/T1, 4/T2, 6/T3) → kontaktör üst uçları (1/L1, 3/L2, 5/L3), kontaktör alt uçları → −X0 motor klemensleri. 1,5 mm² siyah; teller kanaldan sol dikey kanala, oradan alt kanala iner. PE klemensleri PE barasına köprülenir.','Her telin iki ucuna aynı tel numarası takılır (beyaz kılıflar). −X0\'dan çıkan gri kablolar sahadaki motorlara gider.',15,[[17.25,.95,-.1,2.1,.25,.14],[17.35,.45,-.1,1.7,-.15,.1]],[['−Q → −K','1,5 mm² siyah, 3 tel × 7 motor'],['−K → −X0','1,5 mm² siyah, U-V-W'],['−X0 PE → PE','Sarı-yeşil köprü'],['Saha','−W3…−W15 (4G1,5) motorlara']],['motor']);
+const sW3=wireStep('Kablolama 3 · Sürücü güç devreleri','−F1 → −L1 hat şoku → −U1 inverter girişi (L1, L2, L3), −F2 → −L2 → −U2, −F3 → −U3. Kablolar üst kanaldan +A2\'yi geçip +A3\'e gider. Motor çıkışları turuncu ekranlı kablolarla EMC sacına, oradan aşağıya iner; −U3\'ten −R3 fren direncine iki tel.','Motor kablosu ekranı EMC kelepçesinde 360° bağlanır; ekranı sivri uçla toprağa bağlamak parazit yapar.',13,[[18.55,1.45,-.1,2.6,.1,.16],[19.0,1.2,-.1,2.0,-.15,.12]],[['−F1 → −L1 → −U1','2,5 mm² siyah'],['−F2 → −L2 → −U2','2,5 mm² siyah'],['−F3 → −U3','2,5 mm² siyah'],['−U3 → −R3','Fren direnci, 2 tel'],['Motor','Turuncu ekranlı kablo, EMC kelepçesi'],['PE','Sürücü PE → PE barası']],['surucu']);
+const sW4=wireStep('Kablolama 4 · 230 V kumanda ve nötr','Kırmızı 1 mm²: −F10 → −G1/−G2 girişleri; −F11 → −B1T → −E1 fan; −F14 → −K40 emniyet kontağı → arayüz röleleri → kontaktör bobini A1. Açık mavi: nötr, kontaktör A2 uçları köprüyle.','Kumanda devresi kırmızı, nötr açık mavi (IEC 60204-1). Röle kontağı 230 V\'u anahtarlar, PLC çıkışı yalnız 24 V röle bobinini sürer.',13,[[17.9,1.35,-.1,2.4,.1,.14],[17.4,.9,-.1,2.0,-.1,.12]],[['−F10 → −G1/−G2','1 mm² kırmızı (L), açık mavi (N)'],['−F11 → −B1T → −E1','Fan devresi'],['−F14 → −K40','Emniyet kontağı'],['Röle NO → −K A1','7 tel, 1 mm² kırmızı'],['−K A2 → N','Köprüyle, açık mavi']],['k230']);
+const sW5=wireStep('Kablolama 5 · 24 V DC dağıtımı','Mavi (+24 V) ve mavi-beyaz (0 V): −G1 → −F21, −F22, −F24; −G2 → −F23, −F25. −F21 → CPU L+ ve kartlar; −F22 → −X1 sensör grubu → −X2; −F23 → −X1 çıkış grubu → −A4, −X3; −F24 → switch ve emniyet rölesi.','0 V hattı (M) bütün kartlarda ortak olmalı; kopuk M, "klemenste 24 V var ama PLC 0 görüyor" arızası yapar.',14,[[17.95,1.55,-.1,2.7,.1,.16],[18.2,1.1,-.1,2.5,-.1,.12]],[['−G1 → −F21/22/24','Mavi (+24 V)'],['−G2 → −F23/25','Mavi (+24 V)'],['−F21 → −A1…−A6','CPU ve kart beslemesi (L+)'],['−F22 → −X1 → −X2','Sensör +24 V'],['−F23 → −X1 → −A4, −X3','Çıkış beslemesi'],['0 V (M)','Mavi-beyaz, bütün M uçları ortak']],['dc24']);
+const sW6=wireStep('Kablolama 6 · Dijital girişler','Koyu mavi 0,75 mm²: −X2 klemenslerinden −A2 ve −A3 kartlarının alt klemenslerine 16\'şar tel, CPU\'nun üst klemenslerine 14 tel. Her tel kanaldan geçer, iki ucunda numara kılıfı vardır.','Klemens no ↔ kart girişi eşleşmesi klemens planındadır (sayfa 26). Tel çekerken listeden işaretle.',15,[[18.15,1.35,-.1,2.2,.1,.18],[18.3,1.9,-.1,1.6,-.1,.1]],[['−X2 → −A2','16 tel, %I8.0–9.7'],['−X2 → −A3','16 tel, %I10.0–11.7'],['−X2 → −A1','14 tel, %I0.0–1.5'],['Tel','0,75 mm² koyu mavi, numaralı']],['di']);
+const sW7=wireStep('Kablolama 7 · Çıkışlar ve analog','−A4 çıkışları → arayüz rölelerinin bobin uçları (A1) ve −X3; CPU çıkışları → −X3. Analog: −A5 RTD ve −A6 AQ kartlarından −X4\'e gri ekranlı kablolar, ekranlar EMC barasına.','Analog kabloları güç kablolarıyla aynı kanaldan geçirme; mümkünse ayrı kanal ya da en az 10 cm mesafe.',13,[[18.15,1.1,-.1,2.3,.1,.16],[18.5,.8,-.1,1.8,-.15,.1]],[['−A4 → röleler','−K103…−K110, −K28, −K29 bobinleri'],['−A4 → −X3','Valf ve lambalar'],['−A1 → −X3','CPU çıkışları %Q0.x'],['−A5 / −A6 → −X4','Ekranlı kablo; ekran −XE\'ye']],['dq']);
+const sW8=wireStep('Kablolama 8 · Profinet ve PE','Yeşil Profinet kabloları: CPU → −A10 switch → −U1, −U2, −U3 ve üstten HMI (−W30). Sarı-yeşil: bölmeler arası PE barası köprüleri, montaj plakası ve kapak topraklama örgüleri.','Profinet kablosunu keskin bükme; RJ45 konnektör tık sesiyle oturmalı.',12,[[18.4,1.3,-.1,3.2,.15,.18],[18.4,.6,-.1,3.2,-.1,.12]],[['−A1 → −A10','Profinet, yeşil'],['−A10 → −U1/−U2/−U3','Sürücü haberleşmesi'],['−A10 → HMI','−W30, üstten çıkar'],['PE köprüleri','Bölmeler arası, sarı-yeşil'],['Örgü','Plaka ve kapak topraklama']],['pn','pe']);
+/* ---- kapı cihazları ---- */
+D1.r=[0,-2.6,0];D3.r=[0,2.6,0];
+const dwp=(g,lp)=>{const R=rot3(g.r[0],g.r[1],g.r[2]);return[g.p[0]+R[0]*lp[0]+R[1]*lp[1]+R[2]*lp[2],g.p[1]+R[3]*lp[0]+R[4]*lp[1]+R[5]*lp[2],g.p[2]+R[6]*lp[0]+R[7]*lp[1]+R[8]*lp[2]]};
+const sDoor=step({n:'Kapı üstü cihazlar ve sarkan kablolar',d:'Acil stop, ikaz lambaları, buton ve HMI kapının ön yüzüne takılır; arkadan kablolanır. Kapı ile pano arasındaki kablolar menteşe tarafından, spiral kılıfla bir demet halinde sarkıtılır ki kapı açılıp kapandıkça kablo kırılmasın. Kapıya ayrıca topraklama örgüsü bağlanır.',w:'Kapı kablosu menteşede bükülme yarıçapının altına inmesin; demet kablo bağlarıyla hem kapıya hem panoya sabitlenir.',dur:13,cam:[[19.5,1.7,.3,2.6,-.5,.12],[19.4,1.7,.1,1.3,-.9,.1]],mats:[['HMI','KTP700 Basic PN'],['Acil stop','Kapı tipi, mantar kafa, sarı kapak, 2NC'],['Lambalar','Yeşil / sarı / kırmızı LED, 24 V'],['Buton ve seçici','Mavi reset, siyah buton'],['Demet','Spiral kılıf 12 mm + kablo bağı'],['Topraklama','6 mm² örgü']],tool:'hand'});
+seq(sDoor,0,.5,DOORDEV,'in',{o:[0,0,.08]},null);
+{const mkL=(lp,hl)=>{};}
+const HRN=[];
+{const colr=[[.12,.3,.82],[.07,.07,.08],[.85,.15,.15],[.95,.8,.1],[.12,.7,.3],[.5,.5,.55]];
+ const src=[[-.4,.6],[-.62,.78],[-.5,.82],[-.4,.82],[-.3,.82],[-.3,.74]];
+ src.forEach((p,j)=>{const Pp=[[p[0],p[1],-.034],[p[0],.5-j*.015,-.034],[-.05,.5-j*.015,-.034],[-.05,.5-j*.015,-.034]];const q=sm(Pp,.02),{G:g,L}=gTube(q,.0022,null,5);const n=N(up(g),colr[j],{par:D3});n.L=L;n.cut=1e9;n.PP=q;n.PL=cum(q);HRN.push(n)});
+ const w1=dwp(D3,[-.05,.5,-.034]),w2=[PX0+2.33,2.03,-.2],mid=[(w1[0]+w2[0])/2+.05,Math.min(w1[1],w2[1])-.2,(w1[2]+w2[2])/2+.1];
+ const q=sm([w1,[w1[0],w1[1]-.03,w1[2]+.02],mid,[w2[0]+.03,w2[1]-.12,w2[2]+.1],w2],.09),{G:g,L}=gTube(q,.011,null,8);E.bundle=N(up(g),[.86,.87,.9],{col2:[.6,.62,.66],st:[2,70,0,.5]});E.bundle.L=L;E.bundle.cut=1e9;E.bundle.PP=q;E.bundle.PL=cum(q)}
+seq(sDoor,.5,.8,HRN,'grow',null,it=>{const P=headAt(it,it.cut>=1e8?it.L:it.cut);const R=rot3(D3.r[0],D3.r[1],D3.r[2]);return V3(D3.p,[R[0]*P[0]+R[1]*P[1]+R[2]*P[2],R[3]*P[0]+R[4]*P[1]+R[5]*P[2],R[6]*P[0]+R[7]*P[1]+R[8]*P[2]])});
+at(sDoor,.78,.97,E.bundle,'grow');
+/* ---- kapaklar, saha, testler ---- */
+const sLid=step({n:'Kanal kapakları ve düzenleme',d:'Tel fazlalıkları kanalda düzenlenir, kablo bağlarıyla demetlenir; kapaklar klipsle kapatılır. Kapatmadan önce her telin klemense takılı olup olmadığı ve etiketlerin okunur olduğu son kez kontrol edilir.',w:'Teller kapak altında ezilmesin; kapağı kapatırken tel tutarak dolaşan uç bırakma.',dur:9,cam:[[18.1,1.3,-.1,3.2,.2,.15],[18.1,1.3,-.1,3.2,-.2,.15]],mats:[['Kanal kapağı','Klipsli, 60 mm'],['Kablo bağı','Siyah, UV dayanımlı, 2,5×150 mm'],['Spiral','Dikey demetler için']],tool:'hand'});
+seq(sLid,0,.95,MG.lids,'in',{o:[0,0,.12]},it=>[it.p[0],it.p[1],it.p[2]+.05]);
+const fieldCables=[];for(const x of FLD){const pts=[[x+.25,0.012,2.6],[x+.05,.012,.9],[x,.012,.4],[x,.016,.22],[x,.06,.1],[x,.1,-.1],[x,.115,-.23],[x,.27,-.23]];
+ const q=sm(pts,.12),{G:g,L}=gTube(q,.0055,null,7);const n=N(up(g),[.5,.52,.55]);n.L=L;n.cut=1e9;n.PP=q;n.PL=cum(q);fieldCables.push(n)}
+const glands=FLD.map(x=>[cy('y',[x,.126,-.23],.0105,.03,[.1,.1,.11]),cy('y',[x,.143,-.23],.0135,.008,STG)]);
+const sFld=step({n:'Saha kabloları ve rakor girişi',d:'Makinelere giden kablolar zemin kanalından gelir, pano tabanındaki rakorlardan (PG) içeri girer; her kabloya iki uçta kablo numarası takılır. Kabloların kılıfı rakor içinde sıkıştırılır, ekranlı kablolarda ekran EMC barasına kelepçelenir.',w:'Rakoru kablo çapına uygun seç; gevşek rakor IP koruma sınıfını bozar ve kabloyu çekerken tel klemensten çıkar.',dur:12,cam:[[18.1,.5,.35,3.3,.18,.28],[18.1,.35,0,1.7,-.12,.16]],mats:[['Rakor','PG 11 / PG 16, IP68, 7 adet'],['Kablo','−W3…−W15 4G1,5, −W10…−W14 sinyal'],['Kablo numarası','Her iki uçta, beyaz']],tool:'hand'});
+seq(sFld,0,.45,glands,'pop',null,null);seq(sFld,.4,.97,fieldCables,'grow',null,it=>trkW(it));
+const sTest=step({n:'Enerjisiz testler',d:'Enerji vermeden önce: her telin projedeki uca gittiği süreklilik ölçüsüyle doğrulanır, PE sürekliliği (gövde–PE barası) ölçülür, 500 V izolasyon testi yapılır (sürücüler, PLC ve güç kaynakları ayrılmış halde), vidaların tork ve çekme kontrolü yapılır. Sonuçlar test protokoline yazılır.',w:'İzolasyon testinde sürücüleri, PLC\'yi ve güç kaynaklarını ayır; 500 V elektroniği bozar.',dur:14,cam:[[17.9,.95,0,1.9,-.15,.14],[17.3,1.8,0,1.7,.3,.1]],mats:[['Multimetre','Süreklilik ve gerilim'],['İzolasyon test cihazı','500 V DC'],['Tork tornavida','Çekme ve tork kontrolü']],tool:'probe'});
+trk(sTest,0,1,[{p:V3(PZ['-X0'],[.04,-.02,.01]),t:'−X0 PE ↔ gövde: 0,09 Ω'},{p:V3(PZ['PE'],[.2,0,.01]),t:'PE barası ↔ plaka: 0,07 Ω'},{p:V3(PZ['-Q0'],[0,-.08,.02]),t:'L1–PE izolasyon: > 200 MΩ'},{p:V3(PZ['-F0'],[.02,-.06,.02]),t:'L2–PE izolasyon: > 200 MΩ'},{p:V3(PZ['-X2'],[-.1,.0,.02]),t:'−X2:3 ↔ −A2 giriş: 0,2 Ω'},{p:V3(PZ['-X3'],[.0,.0,.02]),t:'−X3:5 ↔ −K105: 0,2 Ω'}]);
+const sPow1=step({n:'24 V devreye alma ve I/O testi',d:'Önce yalnızca kontrol devresi açılır: −F10 ve −G1/−G2 devreye girer, 24 V ölçülür, PLC ve kart LED\'leri yanar. TIA Portal\'dan program yüklenir; her sensör elle tetiklenip giriş biti izlenir, her çıkış tek tek denenir.',w:'Çıkış testinde motor ve valflerin bağlı tarafı mekanik olarak güvenli olmalı; sahada biri varsa haber ver.',dur:11,cam:[[18.1,1.7,0,2.2,.1,.14],[18.15,1.85,-.05,1.4,-.1,.1]],mats:[['TIA Portal','Donanım ve program yükleme'],['PLCSIM / saha','Giriş ve çıkış testi']],tool:'probe'});
+trk(sPow1,0,.4,[{p:V3(PZ['-G1'],[.03,-.06,.02]),t:'−G1 çıkış: 24,1 V DC'}]);trk(sPow1,.4,1,[{p:V3(PZ['-A1'],[0,.02,.02]),t:'CPU RUN, LED\'ler yandı'}]);
+const sPow2=step({n:'400 V devreye alma ve dönüş yönü',d:'−Q0 kapatılır; faz sırası ve gerilimler ölçülür. Sürücüler parametrelenir, motorlar kısa çalıştırılıp dönüş yönü kontrol edilir. Acil stop ve kapak emniyetleri denenir. Ters dönen motorda önce enerji kesilir ve kilitlenir (LOTO), sonra iki fazın yeri değiştirilir.',w:'400 V altında çalışırken yalın elle kablo ya da klemense dokunma; ölçüm yalnız yalıtımlı probla.',dur:11,cam:[[18.1,1.4,0,3.4,.15,.15],[18.9,1.5,-.1,1.8,-.1,.12]],mats:[['Faz sırası ölçer','L1-L2-L3 saat yönü'],['Sürücü parametreleri','Motor etiket verileri'],['LOTO','Kilit + etiket']],tool:'probe'});
+trk(sPow2,0,1,[{p:V3(PZ['-F0'],[.0,-.06,.02]),t:'L1–L2: 401 V · L2–L3: 400 V'},{p:V3(PZ['-U1'],[-.05,.1,.02]),t:'−U1 ekranı: motor dönüyor'}]);
+const sEnd=step({n:'Kapakların kapatılması ve teslim',d:'Bölmeler kapatılır, kapı cihazları (HMI, ikaz lambaları, ana şalter kolu) çalışır halde teslim edilir. Orta kapı yerine takılır, menteşe ayarı kontrol edilir; ana şalter kolu kapıyla kilitlidir (kapı açıkken ana şalter kapatılamaz).',w:'Kapı kapanırken kablo demetinin menteşeye sıkışmadığından emin ol; pano numarası ve uyarı etiketi kapıya yapıştırılır.',dur:15,cam:[[18.1,1.2,.3,4.2,.35,.16],[18.1,1.3,.6,5.3,-.05,.08]],mats:[['Etiket','Pano adı, 400 V uyarı'],['Belgeler','Proje, bakım defteri kapak cebinde']],tool:null});
+/* ===== zaman ve uygulama ===== */
+const T0=[];let TT=0;for(const s of ST){T0.push(TT);TT+=s.dur}
+const TOTAL=TT;
+let Tcur=0,si=0,sp=0;
+const stepOf=t=>{let i=0;for(;i<ST.length-1;i++)if(t<T0[i+1])break;return i};
+const OPENA=2.6;
+function applyTime(Tm){si=stepOf(Tm);sp=clamp((Tm-T0[si])/ST[si].dur,0,.9999);
+ for(const r of SCH){const n=r.n;let u;if(si<r.s)u=0;else if(si>r.s)u=1;else u=clamp((sp-r.f0)/Math.max(1e-6,r.f1-r.f0),0,1);
+  switch(r.kind){
+  case'in':{const a=r.arg||{};if(u<=0){n.vis=false;break}n.vis=true;const e=ease(u),o=a.o||[0,0,0],k=1-e;n.p=[n.p0[0]+o[0]*k,n.p0[1]+o[1]*k,n.p0[2]+o[2]*k];n.r=n.r0.slice();
+   if(a.tilt){const t=a.tilt,an=t.a*k,dy=n.p[1]-t.pv[1],dz=n.p[2]-t.pv[2];n.p=[n.p[0],t.pv[1]+dy*Math.cos(an)-dz*Math.sin(an),t.pv[2]+dy*Math.sin(an)+dz*Math.cos(an)];n.r=[n.r0[0]+an,n.r0[1],n.r0[2]]}break}
+  case'fade':n.vis=u>0;n.a=n.a0*u;break;
+  case'pop':n.vis=u>0;n.s=[n.s0[0]*u,n.s0[1]*u,n.s0[2]*u];break;
+  case'grow':n.vis=u>0;n.cut=u>=1?1e9:ease(u)*n.L;break;
+  case'show':n.vis=u>0;break;
+  case'out':if(u>0)n.vis=u<1;break;
+  case'hide':if(u>=1)n.vis=false;break}}
+ /* hero tel */
+ if(si===sHero){const q=sp;HP.p=[HQ.x,HQ.y+(q<.7?0:q<.84?ease((q-.7)/.14)*.027:.027),HQ.z];
+  hSl.p=[0,-.036+ease(clamp(q/.28,0,1))*.04,0];hSl.vis=q<.3&&q>=0;hFer.p=[0,-.0335+(q<.36?.04*(1-ease(clamp((q-.28)/.08,0,1))):0),0];
+  hFer.s=[hFer.s0[0]*(q>.38&&q<.5?1-.16*Math.sin(clamp((q-.38)/.12,0,1)*PI):1),hFer.s0[1],hFer.s0[2]*(q>.38&&q<.5?1-.16*Math.sin(clamp((q-.38)/.12,0,1)*PI):1)];
+  hMk.p=[0,-.07-(q<.58?.03*(1-ease(clamp((q-.5)/.08,0,1))):0),0];if(q>=.86)for(const n of hGrp)n.vis=false}
+ else{for(const n of hGrp)n.vis=false}
+ /* kapılar */
+ let a1=OPENA,a3=OPENA,d2=0;if(si===ST.length-1){a1=OPENA*(1-ease(clamp((sp-.3)/.3,0,1)));a3=OPENA*(1-ease(clamp((sp-.45)/.3,0,1)));d2=ease(clamp((sp-.05)/.25,0,1))}
+ if(si<ST.length-1)d2=0;
+ D1.r=[0,-a1,0];D3.r=[0,a3,0];const hx2=PX0+.8;D2.p=[D2.park[0]+(hx2-D2.park[0])*d2,1.1+(D2.park[1]-1.1)*(1-d2),D2.park[2]+(.065-D2.park[2])*d2];D2.r=[D2.parkR[0]*(1-d2),D2.parkR[1],0];
+ if(si===ST.length-1)E.bundle.vis=sp<.3;
+ /* ledler, ekranlar */
+ const pwr=si>sPow1||(si===sPow1&&sp>.25),pw2=si>sPow2||(si===sPow2&&sp>.3);
+ for(const l of E.leds){if(!l.c0){l.c0=l.col.slice();l.e0=l.em}const on=pwr&&(Math.sin(Tm*7+l.p[0]*90)>-.6||si>sPow1);l.col=on?l.c0:l.c0.map(v=>v*.18);l.em=on?1:0}
+ for(const [k,l] of E.lamp.entries()){const on=pwr&&(k===0||pw2&&k===1);l.col=on?l.c0:l.c0.map(v=>v*.25);l.em=on?1:0}
+ if(E.hmi){const on=pwr&&(si>sPow1||sp>.6);E.hmi.col=on?[.2,.55,.85]:[.05,.1,.2];E.hmi.em=on?1:0}
+ for(const d of (E.disp||[]).concat(E.sdisp?[E.sdisp]:[])){d.col=pw2?[.3,.85,.4]:[.1,.14,.12];d.em=pw2?1:0}
+ if(E.lev)E.lev.r=[0,0,si>=sPow2&&(si>sPow2||sp>.05)?PI/2:0];
+ /* araçlar */
+ let act=null;for(const t of TRK[si]){if(sp>=t.w0&&sp<t.w1&&(!act||t.w0>=act.w0))act=t}
+ const tool=ST[si].tool;for(const k in TL)TL[k].vis=false;MMB.vis=false;
+ if(act&&tool){HG.vis=true;const tp=act.pos();let tn=tool;
+  if(si===sHero){const q=sp;tn=q<.28?'strip':q<.5?'crimp':q<.7?'strip':q<.84?'hand':'tq'}
+  TL[tn].vis=true;GLV.p=[si===sHero?.012:0,si===sHero?-.045:0,tn==='hand'?.04:tn==='probe'?.15:tn==='crimp'||tn==='strip'?.15:tn==='drill'?.2:.2];
+  const w=(sp-act.w0)/Math.max(1e-6,act.w1-act.w0),push=.012+(tn==='drill'?.012*Math.max(0,Math.sin(Tm*28)):0);
+  HG.p=[tp[0],tp[1]+(tn==='hand'?-.0:0),tp[2]+push];
+  const spn=TL[tn].han;if(spn&&(tn==='drv'||tn==='tq'||tn==='drill'))spn.r=[0,0,Tm*(tn==='drill'?60:14)];
+  if(tn==='crimp'&&TL.crimp.kids[3]){}
+  if(tn==='probe')MMB.vis=true}
+ else HG.vis=false;
+ E.act=act;
+ return}
+
+/* ---------- renderer ---------- */
+let VP=null,eye=[0,0,0];
+function initGL(){
+const vs=`attribute vec3 p;attribute vec3 n;attribute float u;uniform mat4 M,VP;uniform mat3 Nm;varying vec3 vn,vw,vo;varying float vu;void main(){vec4 w=M*vec4(p,1.);vw=w.xyz;vn=normalize(Nm*n);vo=p;vu=u;gl_Position=VP*w;}`;
+const fs=`precision mediump float;uniform vec3 col,col2,cam,sky;uniform vec4 st;uniform float al,em,cut;varying vec3 vn,vw,vo;varying float vu;
+void main(){if(vu>cut)discard;vec3 c=col;if(st.x>7.5){float e=min(vu,st.y-vu);vec3 b=col;if(st.w>0.)b=mix(col2,col,step(st.w,fract(vu*st.z)));c=e<.012?vec3(.82,.84,.86):(e>.014&&e<.026)?vec3(.97,.97,.98):b;}else if(st.x>.5){float f=0.;if(st.x<1.5)f=fract((vw.x-st.z)*st.y+atan(vo.z,vo.y)/6.2832);else if(st.x<2.5)f=fract(vu*st.y-st.z);else if(st.x<3.5)f=fract(atan(vo.z,vo.x)/6.2832*st.y-st.z);else if(st.x<4.5)f=mod(floor(vw.x)+floor(vw.z),2.)*.5+.25;else if(st.x<5.5)f=fract(atan(vo.y,vo.x)/6.2832*st.y-st.z);else if(st.x<6.5)f=fract(vw.x*10.);else f=fract(vo.x*st.y-st.z);c=mix(col2,col,step(st.w,f));}
+if(em>.5){gl_FragColor=vec4(c,al);return;}
+vec3 N=normalize(vn);if(!gl_FrontFacing)N=-N;vec3 L=normalize(vec3(.45,.85,.55));float d=max(dot(N,L),0.);float h=.5+.5*N.y;vec3 V=normalize(cam-vw);float s=pow(max(dot(reflect(-L,N),V),0.),28.)*.22;
+vec3 o=c*(.48+.2*h+.48*d)+s;float fd=clamp((length(cam-vw)-22.)/45.,0.,.45);o=mix(o,sky,fd);gl_FragColor=vec4(o,al);}`;
+const sh=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s};
+prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,vs));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+gl.useProgram(prog);for(const k of ['M','VP','Nm','col','col2','cam','sky','st','al','em','cut'])loc[k]=gl.getUniformLocation(prog,k);for(const k of ['p','n','u'])loc['a'+k]=gl.getAttribLocation(prog,k);
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE)}
+const dark=()=>{const a=document.documentElement.dataset.theme;return a?a==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
+function render(){
+const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+gl.viewport(0,0,cv.width,cv.height);const dk=dark(),sky=dk?[.1,.12,.14]:[.8,.82,.84];floor.col=dk?[.2,.23,.26]:C.fl;floor.col2=dk?[.17,.2,.22]:C.fl2;
+gl.clearColor(sky[0],sky[1],sky[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+const cp=Math.cos(cam.pitch);eye=add(cam.t,sc([cp*Math.sin(cam.yaw),Math.sin(cam.pitch),cp*Math.cos(cam.yaw)],cam.d));
+VP=mul(persp(.85,w/Math.max(1,h),.05,120),look(eye,cam.t));
+gl.uniformMatrix4fv(loc.VP,false,VP);gl.uniform3fv(loc.cam,eye);gl.uniform3fv(loc.sky,sky);
+const op=[],tr=[];const walk=(n,P)=>{if(!n.vis)return;const W=P?mul(P,local(n)):local(n);if(n.geo)(n.a<1?tr:op).push([n,W]);for(const k of n.kids)walk(k,W)};roots.forEach(r=>walk(r,null));
+const draw=([n,W])=>{const g=n.geo;gl.uniformMatrix4fv(loc.M,false,W);gl.uniformMatrix3fv(loc.Nm,false,nmat(W));gl.uniform3fv(loc.col,n.col);gl.uniform3fv(loc.col2,n.col2);gl.uniform4fv(loc.st,n.st);gl.uniform1f(loc.al,n.a);gl.uniform1f(loc.em,n.em);gl.uniform1f(loc.cut,n.cut??9999);
+gl.bindBuffer(gl.ARRAY_BUFFER,g.p);gl.enableVertexAttribArray(loc.ap);gl.vertexAttribPointer(loc.ap,3,gl.FLOAT,false,0,0);
+gl.bindBuffer(gl.ARRAY_BUFFER,g.n);gl.enableVertexAttribArray(loc.an);gl.vertexAttribPointer(loc.an,3,gl.FLOAT,false,0,0);
+if(loc.au>=0){gl.bindBuffer(gl.ARRAY_BUFFER,g.u);gl.enableVertexAttribArray(loc.au);gl.vertexAttribPointer(loc.au,1,gl.FLOAT,false,0,0)}
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,g.i);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0)};
+gl.disable(gl.BLEND);gl.depthMask(true);op.forEach(draw);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);tr.forEach(draw);gl.depthMask(true)}
+const proj=p=>{if(!p||!VP)return null;const x=VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12],y=VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13],w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];if(w<=.05)return null;return[(x/w*.5+.5)*cv.clientWidth,(1-(y/w*.5+.5))*cv.clientHeight]};
+
+/* ===== KAMERA + ARAYÜZ ===== */
+const cam={t:[18.1,1.2,.1],d:6,yaw:.3,pitch:.2},want={t:[18.1,1.2,.1],d:6,yaw:.3,pitch:.2};
+const setWant=c=>{want.t=[c[0],c[1],c[2]];want.d=c[3];want.yaw=c[4];want.pitch=c[5]};
+let follow=true;const setFollow=v=>{follow=v;$('fol').setAttribute('aria-pressed',v)};
+const pts=new Map();let pan=false;
+const rayAt=(cx,cy)=>{const r=cv.getBoundingClientRect(),x=((cx-r.left)/r.width)*2-1,y=1-((cy-r.top)/r.height)*2,th=Math.tan(.85/2),as=r.width/Math.max(1,r.height);
+const f=nrm(sub(cam.t,eye)),rt=nrm(cross(f,[0,1,0])),u=cross(rt,f),d=nrm(add(f,add(sc(rt,x*th*as),sc(u,y*th))));
+const py=cam.t[1];if(Math.abs(d[1])>1e-4){const s=(py-eye[1])/d[1];if(s>0&&s<60)return add(eye,sc(d,s))}return add(eye,sc(d,cam.d))};
+const zoomAt=(P,k)=>{const nd=clamp(cam.d*k,.12,16),kk=nd/cam.d;const nt=add(P,sc(sub(cam.t,P),kk));cam.t=nt;want.t=nt.slice();cam.d=nd;want.d=nd};
+cv.addEventListener('dblclick',e=>{const P=rayAt(e.clientX,e.clientY);setFollow(false);want.t=P;want.d=Math.max(.3,cam.d*.45)});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pan=e.shiftKey||e.button===2;setFollow(false);$('hint').hidden=true});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+const endP=e=>{pts.delete(e.pointerId)};cv.addEventListener('pointerup',endP);cv.addEventListener('pointercancel',endP);
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const o=pts.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];
+if(pts.size===1){if(pan){const r=[Math.cos(cam.yaw),0,-Math.sin(cam.yaw)],k=cam.d*.0016;want.t=add(want.t,add(sc(r,-dx*k),[0,dy*k,0]));cam.t=want.t.slice()}else{want.yaw-=dx*.006;want.pitch=clamp(want.pitch+dy*.005,.02,1.45);cam.yaw=want.yaw;cam.pitch=want.pitch}}
+else if(pts.size===2){const a=[...pts.values()],d0=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);pts.set(e.pointerId,[e.clientX,e.clientY]);const b=[...pts.values()],d1=Math.hypot(b[0][0]-b[1][0],b[0][1]-b[1][1]);if(d0>0&&d1>0){zoomAt(rayAt((b[0][0]+b[1][0])/2,(b[0][1]+b[1][1])/2),d0/d1)}return}
+pts.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('wheel',e=>{e.preventDefault();setFollow(false);zoomAt(rayAt(e.clientX,e.clientY),Math.exp(e.deltaY*.0012))},{passive:false});
+$('zin').onclick=()=>{want.d=clamp(want.d*.7,.12,16);setFollow(false)};$('zout').onclick=()=>{want.d=clamp(want.d/.7,.12,16);setFollow(false)};
+$('fol').onclick=()=>setFollow(!follow);$('all').onclick=()=>{setFollow(false);setWant([18.1,1.15,.2,5.2,.2,.17])};
+const camAt=(i,p)=>{const c=ST[i].cam;if(Array.isArray(c[0])){const a=c[0],b=c[1],e=ease(p);return a.map((v,k)=>v+(b[k]-v)*e)}return c};
+const PHASE=[[0,'Hazırlık'],[2,'Gövde içi mekanik'],[6,'Cihaz montajı'],[12,'Kablolama'],[24,'Test ve devreye alma']];
+const phaseOf=i=>{let r=PHASE[0][1];for(const [k,n] of PHASE)if(i>=k)r=n;return r};
+let spd=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,stopAt=false,showL=true,lastSi=-1,dragging=false;
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+$('steps').innerHTML=ST.map((s,j)=>`<li data-i="${j}"><b>${esc(s.n)}</b><div class="dt"><p>${esc(s.d)}</p>${s.w?`<p><em>Dikkat:</em> ${esc(s.w)}</p>`:''}<div class="bar"><i></i></div></div></li>`).join('');
+const pb=$('play');const setPlay=v=>{playing=v;pb.textContent=v?'Duraklat':'Oynat';pb.setAttribute('aria-pressed',v)};pb.onclick=()=>{if(Tcur>=TOTAL-.01)Tcur=0;setPlay(!playing)};
+document.querySelectorAll('.spd').forEach(b=>b.onclick=()=>{spd=+b.dataset.s;document.querySelectorAll('.spd').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('stop').onclick=e=>{stopAt=!stopAt;e.currentTarget.setAttribute('aria-pressed',stopAt)};
+$('lab').onclick=e=>{showL=!showL;e.currentTarget.setAttribute('aria-pressed',showL)};
+const jump=i=>{i=clamp(i,0,ST.length-1);Tcur=T0[i]+.001;setFollow(true);applyTime(Tcur)};
+$('prev').onclick=()=>{jump(sp>.12?si:si-1);setPlay(false)};$('next').onclick=()=>{jump(si+1);setPlay(false)};
+$('steps').addEventListener('click',e=>{const li=e.target.closest('li');if(li){jump(+li.dataset.i);setPlay(false)}});
+const sc_=$('scrub');sc_.oninput=()=>{dragging=true;Tcur=sc_.value/1000*TOTAL;setFollow(true)};sc_.onchange=()=>{dragging=false};
+const ovEl=$('ov'),mkLab=c=>{const d=document.createElement('div');d.className=c;ovEl.appendChild(d);return d};
+const bmkEls=E.bmk.filter(b=>b[1]!=='PE'&&b[1]!=='-XE').map(b=>{const d=mkLab('lbk');d.textContent=b[1].replace('-','−');return[d,b[3]]});
+const poolL=[mkLab('lb'),mkLab('lb'),mkLab('lb')];const mmL=mkLab('lb');mmL.style.background='#fff7d6';
+const place=(el,p,dx,dy)=>{const q=p&&proj(p);if(!q||q[0]<-60||q[0]>cv.clientWidth+60||q[1]<-30||q[1]>cv.clientHeight+30){el.style.display='none';return}el.style.display='block';el.style.transform=`translate(${(q[0]+dx).toFixed(1)}px,${(q[1]+dy).toFixed(1)}px)`};
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000)*spd;last=now;
+ if(playing){const pi=si;Tcur+=dt;if(stopAt&&stepOf(Tcur)!==pi){Tcur=T0[stepOf(Tcur)]+.001;setPlay(false)}if(Tcur>=TOTAL){Tcur=TOTAL-.001;setPlay(false)}}
+ applyTime(Tcur);
+ if(si!==lastSi){lastSi=si;[...$('steps').children].forEach((li,j)=>li.classList.toggle('on',j===si));const li=$('steps').children[si];if(li&&!dragging&&matchMedia('(min-width:980px)').matches)li.scrollIntoView({block:'nearest'});
+  $('st').textContent=`${si+1}. ${ST[si].n}`;$('bom').innerHTML=ST[si].mats.map(m=>`<tr><th>${esc(m[0])}</th><td>${esc(m[1])}</td></tr>`).join('')}
+ const li=$('steps').children[si],bar=li&&li.querySelector('.bar i');if(bar)bar.style.width=(sp*100).toFixed(1)+'%';
+ if(!dragging)sc_.value=Math.round(Tcur/TOTAL*1000);
+ const rows=[['Adım',`${si+1} / ${ST.length}`],['Aşama',phaseOf(si)],['Süre',`${fmt(Tcur)} / ${fmt(TOTAL)}`]];if(ST[si].nw)rows.push(['Tel',`${Math.round(ST[si].nw*clamp(sp/.97,0,1))} / ${ST[si].nw}`]);
+ const h=rows.map(r=>`<div><small>${esc(r[0])}</small><b>${esc(r[1])}</b></div>`).join('');if($('read').innerHTML!==h)$('read').innerHTML=h;
+ if(follow)setWant(camAt(si,sp));
+ const k=1-Math.exp(-Math.min(.05,dt||.016)*3.2/Math.max(spd,.5));cam.t=add(cam.t,sc(sub(want.t,cam.t),k));cam.d+=(want.d-cam.d)*k;cam.yaw+=(want.yaw-cam.yaw)*k;cam.pitch+=(want.pitch-cam.pitch)*k;
+ render();
+ for(const [el,p] of bmkEls){const q=proj(p);if(!showL||si<sLbl||cam.d>2.6||!q||q[0]<-30||q[0]>cv.clientWidth+30||q[1]<-20||q[1]>cv.clientHeight+20){el.style.display='none'}else{el.style.display='block';el.style.transform=`translate(${(q[0]-14).toFixed(1)}px,${(q[1]-9).toFixed(1)}px)`}}
+ const labs=(ST[si].labs||[]).filter(l=>sp>=l.f0&&sp<l.f1);poolL.forEach((el,j)=>{const l=labs[j];if(!l||!showL){el.style.display='none';return}el.textContent=l.t;place(el,l.pos(),10,-12)});
+ const ac=E.act;if(ac&&ac.lab&&HG.vis){mmL.textContent=ac.lab;place(mmL,add(HG.p,[-.17,.06,.14]),0,-10)}else mmL.style.display='none';
+ requestAnimationFrame(frame)}
+if(!gl){$('nogl').hidden=false}else{try{initGL();setPlay(playing);applyTime(0);const c=camAt(0,0);setWant(c);cam.t=want.t.slice();cam.d=want.d;cam.yaw=want.yaw;cam.pitch=want.pitch;const h=location.hash.match(/#s=([\d.]+)(p?)/);if(h){const v=+h[1],i=Math.min(ST.length-1,Math.floor(v));Tcur=T0[i]+(v-i)*ST[i].dur;if(h[2])setPlay(false);applyTime(Tcur);const c2=camAt(si,sp);setWant(c2);cam.t=want.t.slice();cam.d=want.d;cam.yaw=want.yaw;cam.pitch=want.pitch}requestAnimationFrame(frame)}
+catch(err){$('nogl').hidden=false;$('nogl').firstChild.textContent='3B sahne başlatılamadı: '+err.message}}
+
+}
+</script>
+</body>
+</html>
